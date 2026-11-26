@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum BlockKind: String, CaseIterable, Codable, Identifiable {
-    case artwork, title, artist, album, year
+    case artwork, title, artist, album
 
     var id: String { rawValue }
 
@@ -12,7 +12,6 @@ enum BlockKind: String, CaseIterable, Codable, Identifiable {
         case .title: "曲名"
         case .artist: "アーティスト"
         case .album: "アルバム"
-        case .year: "年"
         }
     }
 
@@ -21,8 +20,7 @@ enum BlockKind: String, CaseIterable, Codable, Identifiable {
         case .artwork: ""
         case .title: "曲名"
         case .artist: "アーティスト名"
-        case .album: "アルバム名"
-        case .year: "2024"
+        case .album: "アルバム名 [2024]"
         }
     }
 
@@ -106,11 +104,18 @@ struct BlockConfig: Codable, Equatable, Identifiable {
         case .title: return make(NormRect(x: 0.23, y: 0.60, w: 0.65, h: 0.10), 56, bold: true)
         case .artist: return make(NormRect(x: 0.23, y: 0.70, w: 0.65, h: 0.07), 36)
         case .album: return make(NormRect(x: 0.23, y: 0.77, w: 0.65, h: 0.06), 28)
-        case .year: return make(NormRect(x: 0.23, y: 0.83, w: 0.30, h: 0.05), 24)
         }
     }
 
     static var defaults: [BlockConfig] { BlockKind.allCases.map(defaultConfig) }
+}
+
+/// 未知の種別を含む要素だけを捨てて読み込むためのラッパー
+private struct LossyBlock: Decodable {
+    let value: BlockConfig?
+    init(from decoder: Decoder) throws {
+        value = try? BlockConfig(from: decoder)
+    }
 }
 
 @MainActor
@@ -182,8 +187,9 @@ final class SettingsStore: ObservableObject {
 
         var loaded: [BlockConfig] = []
         if let data = defaults.data(forKey: Keys.blocks),
-           let decoded = try? JSONDecoder().decode([BlockConfig].self, from: data) {
-            loaded = decoded
+           let decoded = try? JSONDecoder().decode([LossyBlock].self, from: data) {
+            // 廃止したブロック種別(旧「年」など)は読み飛ばし、残りの配置は引き継ぐ
+            loaded = decoded.compactMap(\.value)
         }
         // 新しいブロック種別が増えても欠けないように補完
         blocks = BlockKind.allCases.map { kind in

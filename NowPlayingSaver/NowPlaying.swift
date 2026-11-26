@@ -1,5 +1,8 @@
 import AppKit
 import Carbon
+import os
+
+let appLog = Logger(subsystem: "local.nowplayingsaver.app", category: "music")
 
 enum PlayerState: String {
     case playing, paused, stopped, unknown
@@ -20,8 +23,7 @@ struct TrackInfo: Equatable {
         case .artwork: ""
         case .title: name
         case .artist: artist
-        case .album: album
-        case .year: year
+        case .album: year.isEmpty ? album : (album.isEmpty ? "[\(year)]" : "\(album) [\(year)]")
         }
     }
 }
@@ -39,6 +41,7 @@ final class NowPlayingService: NSObject, ObservableObject {
     private var isActive = false
     private var extrasKey: String?
     private var fetchScheduled = false
+    private var permissionRequested = false
 
     override init() {
         super.init()
@@ -73,7 +76,26 @@ final class NowPlayingService: NSObject, ObservableObject {
             }
         }
         track = t
-        if isActive { fetchExtrasIfNeeded() }
+        if isActive {
+            fetchExtrasIfNeeded()
+        } else {
+            requestPermissionIfNeeded()
+        }
+    }
+
+    /// オートメーションが未確認なら、表示中でないときに一度だけ許可ダイアログを出す。
+    /// (全画面表示中に出すとダイアログが隠れてしまうため、表示中は出さない)
+    func requestPermissionIfNeeded() {
+        guard !permissionRequested, !isActive, isMusicRunning else { return }
+        // -1744 = errAEEventWouldRequireUserConsent(まだ許可も拒否もされていない)
+        let status = MusicScript.permissionStatus(ask: false)
+        appLog.info("automation status(ask:false) = \(status, privacy: .public)")
+        guard status == -1744 else { return }
+        permissionRequested = true
+        Task.detached(priority: .utility) {
+            let result = MusicScript.permissionStatus(ask: true)
+            appLog.info("automation status(ask:true) = \(result, privacy: .public)")
+        }
     }
 
     func activate() {
@@ -103,7 +125,11 @@ final class NowPlayingService: NSObject, ObservableObject {
             return
         }
         // 未許可のときに表示中に許可ダイアログを出さない(設定画面から許可してもらう)
-        guard MusicScript.permissionStatus(ask: false) == noErr else { return }
+        let status = MusicScript.permissionStatus(ask: false)
+        guard status == noErr else {
+            appLog.info("skip fetch: automation status = \(status, privacy: .public)")
+            return
+        }
         guard !fetchScheduled else { return }
         fetchScheduled = true
         Task { @MainActor in
@@ -142,20 +168,21 @@ enum MusicScript {
         var artwork: Data?
     }
 
+    // 注意: "st" などの短い変数名はミュージックの用語と衝突してコンパイルに失敗するので、np 接頭辞を付ける
     private static let source = """
     tell application "Music"
-        set st to (player state as string)
-        if st is "stopped" then return {st}
-        set t to current track
-        set y to 0
+        set npState to (player state as string)
+        if npState is "stopped" then return {npState}
+        set npTrack to current track
+        set npYear to 0
         try
-            set y to year of t
+            set npYear to year of npTrack
         end try
-        set art to missing value
+        set npArt to missing value
         try
-            if (count of artworks of t) > 0 then set art to raw data of artwork 1 of t
+            if (count of artworks of npTrack) > 0 then set npArt to raw data of artwork 1 of npTrack
         end try
-        return {st, name of t, artist of t, album of t, y, art}
+        return {npState, name of npTrack, artist of npTrack, album of npTrack, npYear, npArt}
     end tell
     """
 
@@ -166,12 +193,19 @@ enum MusicScript {
             let script = NSAppleScript(source: source)
             var error: NSDictionary?
             script?.compileAndReturnError(&error)
+            if let error {
+                appLog.error("AppleScript compile error: \(String(describing: error), privacy: .public)")
+                return nil
+            }
             compiled = script
         }
         guard let script = compiled else { return nil }
         var error: NSDictionary?
         let desc = script.executeAndReturnError(&error)
-        if error != nil { return nil }
+        if let error {
+            appLog.error("AppleScript error: \(String(describing: error), privacy: .public)")
+            return nil
+        }
         guard desc.numberOfItems >= 1, let state = desc.atIndex(1)?.stringValue else { return nil }
         var result = Result(state: state.lowercased())
         guard desc.numberOfItems >= 6 else { return result }
