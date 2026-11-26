@@ -108,6 +108,13 @@ final class OverlayController {
         }
     }
 
+    /// 編集モードのウィンドウが他のウィンドウの裏に回ったときに前面へ戻す
+    func bringToFront() {
+        NSApp.activate()
+        for window in windows { window.orderFrontRegardless() }
+        windows.first?.makeKey()
+    }
+
     func dismiss() {
         guard let oldMode = mode else { return }
         mode = nil

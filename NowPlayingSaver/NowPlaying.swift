@@ -18,13 +18,10 @@ struct TrackInfo: Equatable {
 
     var key: String { [name, artist, album].joined(separator: "\u{1F}") }
 
-    func text(for kind: BlockKind) -> String {
-        switch kind {
-        case .artwork: ""
-        case .title: name
-        case .artist: artist
-        case .album: year.isEmpty ? album : (album.isEmpty ? "[\(year)]" : "\(album) [\(year)]")
-        }
+    /// 「アルバム名 [年]」。年が無ければ括弧ごと省く
+    var albumLine: String {
+        guard !year.isEmpty else { return album }
+        return album.isEmpty ? "[\(year)]" : "\(album) [\(year)]"
     }
 }
 
