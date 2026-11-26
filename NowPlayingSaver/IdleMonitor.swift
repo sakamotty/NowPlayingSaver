@@ -1,0 +1,132 @@
+import AppKit
+import Combine
+import CoreGraphics
+import IOKit.pwr_mgt
+
+/// 操作が一定時間ないことを検出する。
+/// 常時ポーリングはせず、「残り時間」後に1回だけ発火するタイマーを都度張り直す。
+@MainActor
+final class IdleMonitor {
+    var onIdle: (() -> Void)?
+
+    private var timer: Timer?
+    private var paused = false
+    private var displaysAsleep = false
+    private var observers: [NSObjectProtocol] = []
+    private var cancellables: Set<AnyCancellable> = []
+    private weak var settings: SettingsStore?
+
+    private var threshold: TimeInterval {
+        max(60, (settings?.idleMinutes ?? 5) * 60)
+    }
+
+    func start(settings: SettingsStore) {
+        self.settings = settings
+        let center = NSWorkspace.shared.notificationCenter
+
+        func observe(_ name: Notification.Name, _ block: @escaping @MainActor (IdleMonitor) -> Void) {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    if let self { block(self) }
+                }
+            })
+        }
+        observe(NSWorkspace.screensDidSleepNotification) { $0.displaysAsleep = true; $0.cancelTimer() }
+        observe(NSWorkspace.screensDidWakeNotification) { $0.displaysAsleep = false; $0.schedule() }
+        observe(NSWorkspace.willSleepNotification) { $0.cancelTimer() }
+        observe(NSWorkspace.didWakeNotification) { $0.schedule() }
+        observe(NSWorkspace.sessionDidResignActiveNotification) { $0.displaysAsleep = true; $0.cancelTimer() }
+        observe(NSWorkspace.sessionDidBecomeActiveNotification) { $0.displaysAsleep = false; $0.schedule() }
+
+        settings.$idleMinutes
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated { self?.schedule() }
+            }
+            .store(in: &cancellables)
+        settings.$autoShowEnabled
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated { self?.schedule() }
+            }
+            .store(in: &cancellables)
+
+        schedule()
+    }
+
+    func pause() {
+        paused = true
+        cancelTimer()
+    }
+
+    func resume() {
+        paused = false
+        schedule()
+    }
+
+    private func cancelTimer() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func schedule() {
+        cancelTimer()
+        // 自動表示オフのときはタイマー自体を張らない(待機中の処理ゼロ)
+        guard !paused, !displaysAsleep, settings?.autoShowEnabled ?? true else { return }
+        let remaining = threshold - Self.secondsSinceLastInput()
+        if remaining <= 1 {
+            evaluate()
+        } else {
+            arm(after: remaining)
+        }
+    }
+
+    private func arm(after seconds: TimeInterval) {
+        let t = Timer(timeInterval: seconds, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.schedule() }
+        }
+        // 発火タイミングは多少ずれてよいので tolerance を大きく取り、CPU の起床をまとめてもらう
+        t.tolerance = min(max(seconds * 0.1, 5), 30)
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+    }
+
+    private func evaluate() {
+        let blockedByAssertion = (settings?.respectAssertions ?? true) && Self.someoneHoldsDisplayAssertion()
+        if Self.isScreenLocked() || blockedByAssertion {
+            arm(after: 60)
+            return
+        }
+        onIdle?()
+    }
+
+    // MARK: - System queries
+
+    static func secondsSinceLastInput() -> TimeInterval {
+        // kCGAnyInputEventType (~0)
+        guard let any = CGEventType(rawValue: ~0) else { return 0 }
+        return CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: any)
+    }
+
+    static func secondsSince(_ type: CGEventType) -> TimeInterval {
+        CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: type)
+    }
+
+    static func isScreenLocked() -> Bool {
+        guard let dict = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
+        return (dict["CGSSessionScreenIsLocked"] as? Bool) ?? false
+    }
+
+    /// 動画再生などでディスプレイのスリープ防止アサーションを持つアプリがあるか
+    static func someoneHoldsDisplayAssertion() -> Bool {
+        var status: Unmanaged<CFDictionary>?
+        guard IOPMCopyAssertionsStatus(&status) == 0,
+              let dict = status?.takeRetainedValue() as? [String: Any] else { return false }
+        let keys = ["PreventUserIdleDisplaySleep", "NoDisplaySleepAssertion"]
+        return keys.contains { ((dict[$0] as? NSNumber)?.intValue ?? 0) > 0 }
+    }
+}

@@ -1,0 +1,208 @@
+import ServiceManagement
+import SwiftUI
+
+struct SettingsView: View {
+    @ObservedObject var settings: SettingsStore
+
+    var body: some View {
+        TabView {
+            GeneralTab(settings: settings)
+                .tabItem { Label("一般", systemImage: "gearshape") }
+            PhotosTab(settings: settings)
+                .tabItem { Label("写真", systemImage: "photo") }
+            BlocksTab(settings: settings)
+                .tabItem { Label("曲情報ブロック", systemImage: "music.note") }
+        }
+        .frame(width: 580, height: 620)
+    }
+}
+
+// MARK: - General
+
+private struct GeneralTab: View {
+    @ObservedObject var settings: SettingsStore
+    @State private var loginEnabled = SMAppService.mainApp.status == .enabled
+    @State private var loginError: String?
+    @State private var automationStatus: String = ""
+
+    var body: some View {
+        Form {
+            Section("表示") {
+                Toggle("操作がないときに自動で表示する", isOn: $settings.autoShowEnabled)
+                Stepper(value: $settings.idleMinutes, in: 1...120, step: 1) {
+                    Text("操作がない状態が \(Int(settings.idleMinutes)) 分続いたら表示")
+                }
+                .disabled(!settings.autoShowEnabled)
+                Toggle("動画再生中など、スリープ防止中のアプリがあるときは表示しない", isOn: $settings.respectAssertions)
+                    .disabled(!settings.autoShowEnabled)
+                if !settings.autoShowEnabled {
+                    Text("自動表示はオフです。メニューの「今すぐ表示」で表示できます。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Button("今すぐ表示") { AppActions.shared.showNow?() }
+            }
+            Section("起動") {
+                Toggle("ログイン時に起動", isOn: $loginEnabled)
+                    .onChange(of: loginEnabled) { _, enabled in
+                        do {
+                            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                            loginError = nil
+                        } catch {
+                            loginError = error.localizedDescription
+                            loginEnabled = SMAppService.mainApp.status == .enabled
+                        }
+                    }
+                if let loginError {
+                    Text(loginError).font(.caption).foregroundStyle(.red)
+                }
+            }
+            Section("ミュージックへのアクセス(オートメーション)") {
+                Text("年とジャケット画像の取得に、ミュージックアプリの操作許可が必要です。ミュージックを起動した状態で押してください。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Button("許可を確認・リクエスト") { requestAutomation() }
+                    Text(automationStatus).font(.caption)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .onAppear { automationStatus = describe(MusicScript.permissionStatus(ask: false)) }
+    }
+
+    private func requestAutomation() {
+        automationStatus = "確認中…"
+        Task {
+            let status = await Task.detached { MusicScript.permissionStatus(ask: true) }.value
+            automationStatus = describe(status)
+        }
+    }
+
+    private func describe(_ status: OSStatus) -> String {
+        switch Int(status) {
+        case Int(noErr): "許可されています"
+        case -1743: "拒否されています(システム設定 > プライバシーとセキュリティ > オートメーション)"
+        case -1744: "未確認です"
+        case -600: "ミュージックが起動していません"
+        default: "状態不明 (\(status))"
+        }
+    }
+}
+
+// MARK: - Photos
+
+private struct PhotosTab: View {
+    @ObservedObject var settings: SettingsStore
+
+    private let intervals: [Double] = [10, 15, 30, 60, 120, 300, 600]
+    private let multipliers: [Double] = [2, 3, 5, 10]
+
+    var body: some View {
+        Form {
+            Section("フォルダ") {
+                HStack {
+                    Image(systemName: "folder")
+                    Text(settings.folderPath.isEmpty ? "未選択" : settings.folderPath)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .foregroundStyle(settings.folderPath.isEmpty ? .secondary : .primary)
+                    Spacer()
+                    Button("選択…") { settings.chooseFolder() }
+                }
+                Text("jpg / heic / png をサブフォルダも含めてシャッフル表示します。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section("切り替え") {
+                Picker("切り替え間隔", selection: $settings.slideInterval) {
+                    ForEach(intervals, id: \.self) { Text(label(for: $0)).tag($0) }
+                }
+                Toggle("バッテリー駆動中は間隔を長くする", isOn: $settings.slowOnBattery)
+                Picker("バッテリー駆動中の倍率", selection: $settings.batteryMultiplier) {
+                    ForEach(multipliers, id: \.self) { Text("×\(Int($0))").tag($0) }
+                }
+                .disabled(!settings.slowOnBattery)
+            }
+            Section("表示") {
+                Toggle("画面いっぱいに表示(はみ出す部分は切り取り)", isOn: $settings.fillScreen)
+                Toggle("すべてのディスプレイにスライドショーを表示", isOn: $settings.allScreens)
+                Text("オフのときはメインディスプレイ以外を黒で覆います(省電力)。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Toggle("ゆっくりズーム(Ken Burns)", isOn: $settings.kenBurns)
+                Text("常にアニメーションするため電力を多く使います。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func label(for seconds: Double) -> String {
+        seconds < 60 ? "\(Int(seconds)) 秒" : "\(Int(seconds / 60)) 分"
+    }
+}
+
+// MARK: - Blocks
+
+private struct BlocksTab: View {
+    @ObservedObject var settings: SettingsStore
+    @State private var selected: BlockKind = .title
+
+    var body: some View {
+        let block = settings.binding(for: selected)
+        Form {
+            Section {
+                Picker("ブロック", selection: $selected) {
+                    ForEach(BlockKind.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            }
+            Section(selected.label) {
+                Toggle("表示する", isOn: block.isVisible)
+                if selected.isText {
+                    LabeledContent("文字の大きさ") {
+                        HStack {
+                            Slider(value: block.fontSize, in: 10...200)
+                            Text("\(Int(block.wrappedValue.fontSize))").monospacedDigit().frame(width: 36, alignment: .trailing)
+                        }
+                    }
+                    ColorPicker("文字の色", selection: Binding(
+                        get: { block.wrappedValue.color.color },
+                        set: { block.wrappedValue.color = RGBAColor($0) }
+                    ), supportsOpacity: true)
+                    Toggle("太字", isOn: block.bold)
+                    LabeledContent("背景の濃さ") {
+                        Slider(value: block.backgroundOpacity, in: 0...1)
+                    }
+                }
+                Picker("揃え", selection: block.alignment) {
+                    ForEach(TextAlign.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                LabeledContent("位置・大きさ") {
+                    let f = block.wrappedValue.frame
+                    Text("左 \(pct(f.x))  上 \(pct(f.y))  幅 \(pct(f.w))  高さ \(pct(f.h))")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                Button("このブロックを初期設定に戻す") { settings.resetLayout(selected) }
+            }
+            Section("レイアウト") {
+                Toggle("一時停止中もブロックを隠す", isOn: $settings.hideWhenPaused)
+                Text("文字の大きさは画面の高さに対する比率、位置と大きさは画面サイズに対する比率で保存されます。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    Button("レイアウトを編集…") { AppActions.shared.startEditing?() }
+                    Spacer()
+                    Button("すべて初期設定に戻す") { settings.resetAllBlocks() }
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func pct(_ v: Double) -> String { "\(Int((v * 100).rounded()))%" }
+}
