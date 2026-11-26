@@ -166,6 +166,18 @@ private struct BlocksTab: View {
             }
             .disabled(!settings.infoBlock.isVisible)
             Section("見た目") {
+                LabeledContent("ジャケットの大きさ") {
+                    HStack {
+                        Slider(value: block.artworkScale, in: 0.3...1.0)
+                        Text("\(Int((settings.infoBlock.artworkScale * 100).rounded()))%")
+                            .monospacedDigit()
+                            .frame(width: 44, alignment: .trailing)
+                    }
+                }
+                .disabled(!settings.infoBlock.showArtwork)
+                Text("ブロックの高さに対する比率です。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 LabeledContent("文字の大きさ") {
                     HStack {
                         Slider(value: block.fontSize, in: 10...200)

@@ -61,6 +61,8 @@ struct InfoBlockConfig: Codable, Equatable {
     // 高さは画面の約1/3。ジャケットの高さに対して文字3行が6〜7割を占めるよう fontSize と合わせて調整
     var frame = NormRect(x: 0.04, y: 0.60, w: 0.70, h: 0.33)
     var showArtwork = true
+    /// ジャケットの大きさ(ブロックの高さに対する比率 0.3〜1.0)
+    var artworkScale: Double = 1.0
     var showTitle = true
     var showArtist = true
     var showAlbum = true
@@ -83,6 +85,7 @@ struct InfoBlockConfig: Codable, Equatable {
         isVisible = try c.decodeIfPresent(Bool.self, forKey: .isVisible) ?? d.isVisible
         frame = try c.decodeIfPresent(NormRect.self, forKey: .frame) ?? d.frame
         showArtwork = try c.decodeIfPresent(Bool.self, forKey: .showArtwork) ?? d.showArtwork
+        artworkScale = try c.decodeIfPresent(Double.self, forKey: .artworkScale) ?? d.artworkScale
         showTitle = try c.decodeIfPresent(Bool.self, forKey: .showTitle) ?? d.showTitle
         showArtist = try c.decodeIfPresent(Bool.self, forKey: .showArtist) ?? d.showArtist
         showAlbum = try c.decodeIfPresent(Bool.self, forKey: .showAlbum) ?? d.showAlbum
