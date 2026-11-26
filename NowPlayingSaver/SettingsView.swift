@@ -148,56 +148,63 @@ private struct PhotosTab: View {
 
 private struct BlocksTab: View {
     @ObservedObject var settings: SettingsStore
-    @State private var selected: BlockKind = .title
 
     var body: some View {
-        let block = settings.binding(for: selected)
+        let block = $settings.infoBlock
         Form {
-            Section {
-                Picker("ブロック", selection: $selected) {
-                    ForEach(BlockKind.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
-            }
-            Section(selected.label) {
+            Section("曲情報ブロック") {
                 Toggle("表示する", isOn: block.isVisible)
-                if selected.isText {
-                    LabeledContent("文字の大きさ") {
-                        HStack {
-                            Slider(value: block.fontSize, in: 10...200)
-                            Text("\(Int(block.wrappedValue.fontSize))").monospacedDigit().frame(width: 36, alignment: .trailing)
-                        }
+                Text("ジャケット・曲名・アーティスト・アルバム [年] を1つのブロックにまとめて表示します。ジャケットが無い曲は、その分を詰めて文字だけを表示します。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section("表示する項目") {
+                Toggle("ジャケット", isOn: block.showArtwork)
+                Toggle("曲名", isOn: block.showTitle)
+                Toggle("アーティスト", isOn: block.showArtist)
+                Toggle("アルバム [年]", isOn: block.showAlbum)
+            }
+            .disabled(!settings.infoBlock.isVisible)
+            Section("見た目") {
+                LabeledContent("文字の大きさ") {
+                    HStack {
+                        Slider(value: block.fontSize, in: 10...200)
+                        Text("\(Int(settings.infoBlock.fontSize))").monospacedDigit().frame(width: 36, alignment: .trailing)
                     }
-                    ColorPicker("文字の色", selection: Binding(
-                        get: { block.wrappedValue.color.color },
-                        set: { block.wrappedValue.color = RGBAColor($0) }
-                    ), supportsOpacity: true)
-                    Toggle("太字", isOn: block.bold)
-                    LabeledContent("背景の濃さ") {
-                        Slider(value: block.backgroundOpacity, in: 0...1)
-                    }
+                }
+                Text("曲名の大きさです。アーティストとアルバムはこれに比例して小さくなります。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                ColorPicker("文字の色", selection: Binding(
+                    get: { settings.infoBlock.color.color },
+                    set: { settings.infoBlock.color = RGBAColor($0) }
+                ), supportsOpacity: true)
+                Toggle("曲名を太字にする", isOn: block.boldTitle)
+                LabeledContent("背景の濃さ") {
+                    Slider(value: block.backgroundOpacity, in: 0...1)
                 }
                 Picker("揃え", selection: block.alignment) {
                     ForEach(TextAlign.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
+            }
+            .disabled(!settings.infoBlock.isVisible)
+            Section("レイアウト") {
                 LabeledContent("位置・大きさ") {
-                    let f = block.wrappedValue.frame
+                    let f = settings.infoBlock.frame
                     Text("左 \(pct(f.x))  上 \(pct(f.y))  幅 \(pct(f.w))  高さ \(pct(f.h))")
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
-                Button("このブロックを初期設定に戻す") { settings.resetLayout(selected) }
-            }
-            Section("レイアウト") {
-                Toggle("一時停止中もブロックを隠す", isOn: $settings.hideWhenPaused)
+                Toggle("一時停止中はブロックを隠す", isOn: $settings.hideWhenPaused)
                 Text("文字の大きさは画面の高さに対する比率、位置と大きさは画面サイズに対する比率で保存されます。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack {
                     Button("レイアウトを編集…") { AppActions.shared.startEditing?() }
+                    Button("配置を初期値に戻す") { settings.resetInfoBlockLayout() }
                     Spacer()
-                    Button("すべて初期設定に戻す") { settings.resetAllBlocks() }
+                    Button("すべて初期値に戻す") { settings.resetInfoBlock() }
                 }
             }
         }

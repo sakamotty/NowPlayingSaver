@@ -82,7 +82,7 @@ struct SlideView: View {
     }
 }
 
-// MARK: - Blocks
+// MARK: - Info block
 
 struct BlocksLayer: View {
     @ObservedObject var settings: SettingsStore
@@ -100,10 +100,8 @@ struct BlocksLayer: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            ForEach($settings.blocks) { $block in
-                if block.isVisible {
-                    BlockView(config: $block, track: nowPlaying.track, canvas: size, editing: editing)
-                }
+            if settings.infoBlock.isVisible {
+                InfoBlockView(config: $settings.infoBlock, track: nowPlaying.track, canvas: size, editing: editing)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -112,8 +110,10 @@ struct BlocksLayer: View {
     }
 }
 
-struct BlockView: View {
-    @Binding var config: BlockConfig
+/// ジャケット + 曲名 / アーティスト / アルバム [年] を1つにまとめたブロック。
+/// ジャケットが無いときはその分を詰めて文字だけを表示する。
+struct InfoBlockView: View {
+    @Binding var config: InfoBlockConfig
     let track: TrackInfo
     let canvas: CGSize
     let editing: Bool
@@ -123,7 +123,15 @@ struct BlockView: View {
     @State private var resizeStart: NormRect?
 
     private var frame: NormRect { liveFrame ?? config.frame }
-    private static let minSize = 0.03
+    private static let minSize = 0.05
+
+    private struct Line: Identifiable {
+        let id: Int
+        let text: String
+        let scale: Double
+        let bold: Bool
+        let lineLimit: Int
+    }
 
     var body: some View {
         let f = frame
@@ -139,44 +147,73 @@ struct BlockView: View {
 
     // MARK: Content
 
+    private var lines: [Line] {
+        func pick(_ value: String, _ sample: String) -> String {
+            value.isEmpty && editing ? sample : value
+        }
+        var result: [Line] = []
+        if config.showTitle {
+            result.append(Line(id: 0, text: pick(track.name, "曲名"), scale: 1, bold: config.boldTitle, lineLimit: 2))
+        }
+        if config.showArtist {
+            result.append(Line(id: 1, text: pick(track.artist, "アーティスト名"), scale: InfoBlockConfig.artistScale, bold: false, lineLimit: 1))
+        }
+        if config.showAlbum {
+            result.append(Line(id: 2, text: pick(track.albumLine, "アルバム名 [2024]"), scale: InfoBlockConfig.albumScale, bold: false, lineLimit: 1))
+        }
+        return result.filter { !$0.text.isEmpty }
+    }
+
     @ViewBuilder
     private func content(size: CGSize) -> some View {
-        let alignment = Alignment(horizontal: config.alignment.horizontal, vertical: .center)
-        if config.kind == .artwork {
-            if let art = track.artwork {
-                Image(nsImage: art)
-                    .resizable()
-                    .interpolation(.high)
-                    .aspectRatio(contentMode: .fit)
-                    .shadow(color: .black.opacity(0.5), radius: 12)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
-            } else if editing {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.white.opacity(0.15))
-                    .overlay(Image(systemName: "music.note").font(.system(size: min(size.width, size.height) * 0.4)).foregroundStyle(.white.opacity(0.6)))
-                    .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
-            }
-        } else {
-            let value = track.text(for: config.kind)
-            let text = value.isEmpty && editing ? config.kind.sampleText : value
-            if !text.isEmpty {
-                let fontSize = max(6, config.fontSize * canvas.height / 1000)
-                Text(text)
-                    .font(.system(size: fontSize, weight: config.bold ? .bold : .regular))
+        let titleSize = max(6, config.fontSize * canvas.height / 1000)
+        let pad = titleSize * 0.3
+        let artSide = max(0, size.height - pad * 2)
+        let artwork = config.showArtwork ? track.artwork : nil
+        let showPlaceholder = config.showArtwork && artwork == nil && editing
+        let lines = self.lines
+        let anchor = Alignment(horizontal: config.alignment.horizontal, vertical: .center)
+
+        if artwork != nil || showPlaceholder || !lines.isEmpty {
+            HStack(alignment: .center, spacing: pad) {
+                if let artwork {
+                    Image(nsImage: artwork)
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: artSide, height: artSide)
+                        .clipShape(RoundedRectangle(cornerRadius: titleSize * 0.12))
+                        .shadow(color: .black.opacity(0.5), radius: 10)
+                } else if showPlaceholder {
+                    RoundedRectangle(cornerRadius: titleSize * 0.12)
+                        .fill(Color.white.opacity(0.15))
+                        .overlay(
+                            Image(systemName: "music.note")
+                                .font(.system(size: artSide * 0.4))
+                                .foregroundStyle(.white.opacity(0.6))
+                        )
+                        .frame(width: artSide, height: artSide)
+                }
+                if !lines.isEmpty {
+                    VStack(alignment: config.alignment.horizontal, spacing: titleSize * 0.18) {
+                        ForEach(lines) { line in
+                            Text(line.text)
+                                .font(.system(size: titleSize * line.scale, weight: line.bold ? .bold : .regular))
+                                .lineLimit(line.lineLimit)
+                                .minimumScaleFactor(0.4)
+                                .multilineTextAlignment(config.alignment.textAlignment)
+                        }
+                    }
                     .foregroundStyle(config.color.color)
-                    .multilineTextAlignment(config.alignment.textAlignment)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.3)
-                    .shadow(color: .black.opacity(0.6), radius: fontSize * 0.08)
-                    .padding(.horizontal, fontSize * 0.3)
-                    .padding(.vertical, fontSize * 0.1)
-                    .background(
-                        RoundedRectangle(cornerRadius: fontSize * 0.25)
-                            .fill(Color.black.opacity(config.backgroundOpacity))
-                    )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+                    .shadow(color: .black.opacity(0.6), radius: titleSize * 0.08)
+                }
             }
+            .padding(pad)
+            .background(
+                RoundedRectangle(cornerRadius: titleSize * 0.3)
+                    .fill(Color.black.opacity(config.backgroundOpacity))
+            )
+            .frame(width: size.width, height: size.height, alignment: anchor)
         }
     }
 
@@ -187,7 +224,7 @@ struct BlockView: View {
             RoundedRectangle(cornerRadius: 6)
                 .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
                 .foregroundStyle(.white.opacity(0.9))
-            Text(config.kind.label)
+            Text("曲情報")
                 .font(.caption.bold())
                 .foregroundStyle(.white)
                 .padding(.horizontal, 6)

@@ -71,13 +71,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func showScreensaver() {
-        guard overlay.mode == nil else { return }
+        // メニューを操作できる = 全画面表示は見えていない。編集モードが裏に残っている場合などは閉じてから出し直す
+        if overlay.mode != nil { overlay.dismiss() }
         idleMonitor.pause()
         overlay.show(.screensaver)
     }
 
     private func startEditing() {
-        guard overlay.mode == nil else { return }
+        if overlay.mode == .editing {
+            overlay.bringToFront()
+            return
+        }
+        if overlay.mode != nil { overlay.dismiss() }
         idleMonitor.pause()
         overlay.show(.editing)
     }

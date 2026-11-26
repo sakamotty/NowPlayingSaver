@@ -1,32 +1,6 @@
 import AppKit
 import SwiftUI
 
-enum BlockKind: String, CaseIterable, Codable, Identifiable {
-    case artwork, title, artist, album
-
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .artwork: "ジャケット"
-        case .title: "曲名"
-        case .artist: "アーティスト"
-        case .album: "アルバム"
-        }
-    }
-
-    var sampleText: String {
-        switch self {
-        case .artwork: ""
-        case .title: "曲名"
-        case .artist: "アーティスト名"
-        case .album: "アルバム名 [2024]"
-        }
-    }
-
-    var isText: Bool { self != .artwork }
-}
-
 /// 画面サイズに対する比率(0〜1)で表した矩形。原点は左上。
 struct NormRect: Codable, Equatable {
     var x: Double
@@ -81,40 +55,71 @@ enum TextAlign: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-struct BlockConfig: Codable, Equatable, Identifiable {
-    var kind: BlockKind
-    var isVisible: Bool
-    var frame: NormRect
-    /// 画面の高さ 1000pt あたりの文字サイズ(pt)
-    var fontSize: Double
-    var color: RGBAColor
-    var backgroundOpacity: Double
-    var alignment: TextAlign
-    var bold: Bool
+/// 曲情報ブロック(ジャケット + 曲名 / アーティスト / アルバム [年])の設定
+struct InfoBlockConfig: Codable, Equatable {
+    var isVisible = true
+    // 高さは画面の約1/3。ジャケットの高さに対して文字3行が6〜7割を占めるよう fontSize と合わせて調整
+    var frame = NormRect(x: 0.04, y: 0.60, w: 0.70, h: 0.33)
+    var showArtwork = true
+    var showTitle = true
+    var showArtist = true
+    var showAlbum = true
+    /// 曲名の文字サイズ(画面の高さ 1000pt あたりの pt)。アーティストは 0.64 倍、アルバムは 0.5 倍
+    var fontSize: Double = 76
+    var color: RGBAColor = .white
+    var backgroundOpacity: Double = 0.35
+    var alignment: TextAlign = .leading
+    var boldTitle = true
 
-    var id: BlockKind { kind }
+    static let artistScale = 0.64
+    static let albumScale = 0.5
 
-    static func defaultConfig(_ kind: BlockKind) -> BlockConfig {
-        func make(_ f: NormRect, _ size: Double, bold: Bool = false) -> BlockConfig {
-            BlockConfig(kind: kind, isVisible: true, frame: f, fontSize: size, color: .white,
-                        backgroundOpacity: 0.35, alignment: .leading, bold: bold)
-        }
-        switch kind {
-        case .artwork: return make(NormRect(x: 0.04, y: 0.55, w: 0.18, h: 0.32), 0)
-        case .title: return make(NormRect(x: 0.23, y: 0.60, w: 0.65, h: 0.10), 56, bold: true)
-        case .artist: return make(NormRect(x: 0.23, y: 0.70, w: 0.65, h: 0.07), 36)
-        case .album: return make(NormRect(x: 0.23, y: 0.77, w: 0.65, h: 0.06), 28)
-        }
+    init() {}
+
+    // 項目が増えても古い保存データを読めるよう、欠けたキーは既定値で補う
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = InfoBlockConfig()
+        isVisible = try c.decodeIfPresent(Bool.self, forKey: .isVisible) ?? d.isVisible
+        frame = try c.decodeIfPresent(NormRect.self, forKey: .frame) ?? d.frame
+        showArtwork = try c.decodeIfPresent(Bool.self, forKey: .showArtwork) ?? d.showArtwork
+        showTitle = try c.decodeIfPresent(Bool.self, forKey: .showTitle) ?? d.showTitle
+        showArtist = try c.decodeIfPresent(Bool.self, forKey: .showArtist) ?? d.showArtist
+        showAlbum = try c.decodeIfPresent(Bool.self, forKey: .showAlbum) ?? d.showAlbum
+        fontSize = try c.decodeIfPresent(Double.self, forKey: .fontSize) ?? d.fontSize
+        color = try c.decodeIfPresent(RGBAColor.self, forKey: .color) ?? d.color
+        backgroundOpacity = try c.decodeIfPresent(Double.self, forKey: .backgroundOpacity) ?? d.backgroundOpacity
+        alignment = try c.decodeIfPresent(TextAlign.self, forKey: .alignment) ?? d.alignment
+        boldTitle = try c.decodeIfPresent(Bool.self, forKey: .boldTitle) ?? d.boldTitle
     }
 
-    static var defaults: [BlockConfig] { BlockKind.allCases.map(defaultConfig) }
-}
-
-/// 未知の種別を含む要素だけを捨てて読み込むためのラッパー
-private struct LossyBlock: Decodable {
-    let value: BlockConfig?
-    init(from decoder: Decoder) throws {
-        value = try? BlockConfig(from: decoder)
+    /// 旧形式(ブロックごとに別配置)の保存データから、全ブロックを囲む範囲と曲名の見た目を引き継ぐ
+    static func migrated(fromLegacy data: Data) -> InfoBlockConfig? {
+        guard let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
+        var config = InfoBlockConfig()
+        var minX = 1.0, minY = 1.0, maxX = 0.0, maxY = 0.0
+        var found = false
+        for item in items {
+            guard item["isVisible"] as? Bool ?? true,
+                  let f = item["frame"] as? [String: Double],
+                  let x = f["x"], let y = f["y"], let w = f["w"], let h = f["h"] else { continue }
+            found = true
+            minX = min(minX, x); minY = min(minY, y)
+            maxX = max(maxX, x + w); maxY = max(maxY, y + h)
+            if item["kind"] as? String == "title" {
+                if let size = item["fontSize"] as? Double { config.fontSize = size }
+                if let bg = item["backgroundOpacity"] as? Double { config.backgroundOpacity = bg }
+                if let bold = item["bold"] as? Bool { config.boldTitle = bold }
+                if let raw = item["alignment"] as? String, let a = TextAlign(rawValue: raw) { config.alignment = a }
+                if let c = item["color"] as? [String: Double], let r = c["r"], let g = c["g"], let b = c["b"], let a = c["a"] {
+                    config.color = RGBAColor(r: r, g: g, b: b, a: a)
+                }
+            }
+        }
+        if found, maxX > minX, maxY > minY {
+            config.frame = NormRect(x: minX, y: minY, w: maxX - minX, h: maxY - minY)
+        }
+        return config
     }
 }
 
@@ -136,9 +141,9 @@ final class SettingsStore: ObservableObject {
     @Published var hideWhenPaused: Bool { didSet { defaults.set(hideWhenPaused, forKey: Keys.hideWhenPaused) } }
     @Published var folderBookmark: Data? { didSet { defaults.set(folderBookmark, forKey: Keys.folderBookmark) } }
     @Published var folderPath: String { didSet { defaults.set(folderPath, forKey: Keys.folderPath) } }
-    @Published var blocks: [BlockConfig] {
+    @Published var infoBlock: InfoBlockConfig {
         didSet {
-            if let data = try? JSONEncoder().encode(blocks) { defaults.set(data, forKey: Keys.blocks) }
+            if let data = try? JSONEncoder().encode(infoBlock) { defaults.set(data, forKey: Keys.infoBlock) }
         }
     }
 
@@ -155,7 +160,8 @@ final class SettingsStore: ObservableObject {
         static let hideWhenPaused = "hideWhenPaused"
         static let folderBookmark = "folderBookmark"
         static let folderPath = "folderPath"
-        static let blocks = "blocks"
+        static let infoBlock = "infoBlock"
+        static let legacyBlocks = "blocks"
     }
 
     private init() {
@@ -185,35 +191,25 @@ final class SettingsStore: ObservableObject {
         folderBookmark = defaults.data(forKey: Keys.folderBookmark)
         folderPath = defaults.string(forKey: Keys.folderPath) ?? ""
 
-        var loaded: [BlockConfig] = []
-        if let data = defaults.data(forKey: Keys.blocks),
-           let decoded = try? JSONDecoder().decode([LossyBlock].self, from: data) {
-            // 廃止したブロック種別(旧「年」など)は読み飛ばし、残りの配置は引き継ぐ
-            loaded = decoded.compactMap(\.value)
+        if let data = defaults.data(forKey: Keys.infoBlock),
+           let decoded = try? JSONDecoder().decode(InfoBlockConfig.self, from: data) {
+            infoBlock = decoded
+        } else if let legacy = defaults.data(forKey: Keys.legacyBlocks),
+                  let migrated = InfoBlockConfig.migrated(fromLegacy: legacy) {
+            infoBlock = migrated
+            if let data = try? JSONEncoder().encode(migrated) { defaults.set(data, forKey: Keys.infoBlock) }
+            defaults.removeObject(forKey: Keys.legacyBlocks)
+        } else {
+            infoBlock = InfoBlockConfig()
         }
-        // 新しいブロック種別が増えても欠けないように補完
-        blocks = BlockKind.allCases.map { kind in
-            loaded.first { $0.kind == kind } ?? BlockConfig.defaultConfig(kind)
-        }
     }
 
-    func binding(for kind: BlockKind) -> Binding<BlockConfig> {
-        Binding(
-            get: { self.blocks.first { $0.kind == kind } ?? BlockConfig.defaultConfig(kind) },
-            set: { newValue in
-                if let i = self.blocks.firstIndex(where: { $0.kind == kind }) {
-                    self.blocks[i] = newValue
-                }
-            }
-        )
+    func resetInfoBlockLayout() {
+        infoBlock.frame = InfoBlockConfig().frame
     }
 
-    func resetLayout(_ kind: BlockKind) {
-        binding(for: kind).wrappedValue = BlockConfig.defaultConfig(kind)
-    }
-
-    func resetAllBlocks() {
-        blocks = BlockConfig.defaults
+    func resetInfoBlock() {
+        infoBlock = InfoBlockConfig()
     }
 
     // MARK: - Folder (security-scoped bookmark)
