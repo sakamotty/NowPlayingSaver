@@ -195,10 +195,17 @@ private struct BlocksTab: View {
                 LabeledContent("背景の濃さ") {
                     Slider(value: block.backgroundOpacity, in: 0...1)
                 }
-                Picker("揃え", selection: block.alignment) {
+                Picker("横の揃え", selection: block.alignment) {
                     ForEach(TextAlign.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                Picker("縦の揃え", selection: block.verticalAlignment) {
+                    ForEach(VerticalAlign.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text("文字をジャケットの上端・中央・下端のどこにそろえるかです。ジャケットが無いときは、ブロックの中での位置になります。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             .disabled(!settings.infoBlock.isVisible)
             Section("レイアウト") {

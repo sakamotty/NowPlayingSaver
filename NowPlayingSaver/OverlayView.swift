@@ -172,10 +172,11 @@ struct InfoBlockView: View {
         let artwork = config.showArtwork ? track.artwork : nil
         let showPlaceholder = config.showArtwork && artwork == nil && editing
         let lines = self.lines
-        let anchor = Alignment(horizontal: config.alignment.horizontal, vertical: .center)
+        let vertical = config.verticalAlignment.vertical
+        let anchor = Alignment(horizontal: config.alignment.horizontal, vertical: vertical)
 
         if artwork != nil || showPlaceholder || !lines.isEmpty {
-            HStack(alignment: .center, spacing: pad) {
+            HStack(alignment: vertical, spacing: pad) {
                 if let artwork {
                     Image(nsImage: artwork)
                         .resizable()
