@@ -13,9 +13,12 @@ struct InputEvent: Sendable {
     let keyCode: UInt16
     let deltaX: CGFloat
     let deltaY: CGFloat
+    /// ⌘⌥⌃⇧ のどれかが押されているか
+    let hasModifiers: Bool
 
     init(_ event: NSEvent) {
         type = event.type
+        hasModifiers = !event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty
         keyCode = event.type == .keyDown ? event.keyCode : 0
         let isMove = [.mouseMoved, .leftMouseDragged, .rightMouseDragged].contains(event.type)
         deltaX = isMove ? event.deltaX : 0
@@ -49,6 +52,9 @@ final class OverlayController {
     private var inputCheckTimer: Timer?
     private var shownAt = Date()
     private var mouseTravel: CGFloat = 0
+    /// ショートカットで表示したとき、押したままの修飾キーを離すまでは閉じない
+    private var ignoringHeldModifiers = false
+    private var modifiersReleasedAt = Date.distantPast
     private var previousApp: NSRunningApplication?
     private var cancellables: Set<AnyCancellable> = []
 
@@ -64,12 +70,14 @@ final class OverlayController {
             .store(in: &cancellables)
     }
 
-    func show(_ newMode: Mode) {
+    func show(_ newMode: Mode, ignoringHeldModifiers: Bool = false) {
         guard mode == nil, let primary = NSScreen.screens.first else { return }
         mode = newMode
         editState.isEditing = newMode == .editing
         shownAt = Date()
         mouseTravel = 0
+        self.ignoringHeldModifiers = ignoringHeldModifiers
+        modifiersReleasedAt = .distantPast
 
         let front = NSWorkspace.shared.frontmostApplication
         previousApp = front?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? nil : front
@@ -212,6 +220,8 @@ final class OverlayController {
                 guard elapsed > Self.gracePeriod else { return true }
                 mouseTravel += abs(event.deltaX) + abs(event.deltaY)
                 if mouseTravel > Self.mouseTravelThreshold { dismiss() }
+            case .flagsChanged where ignoringHeldModifiers:
+                if !event.hasModifiers { markModifiersReleased() }
             default:
                 dismiss()
             }
@@ -223,11 +233,26 @@ final class OverlayController {
 
     private func checkSystemInput() {
         guard mode == .screensaver else { return }
-        let sinceShown = Date().timeIntervalSince(shownAt) - Self.gracePeriod
+        let now = Date()
+        let sinceShown = now.timeIntervalSince(shownAt) - Self.gracePeriod
         guard sinceShown > 0 else { return }
-        let types: [CGEventType] = [.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel]
+        if ignoringHeldModifiers {
+            let held = CGEventSource.flagsState(.combinedSessionState)
+                .intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift])
+            if held.isEmpty { markModifiersReleased() }
+        }
+        let types: [CGEventType] = [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel]
         let latest = types.map(IdleMonitor.secondsSince).min() ?? .infinity
-        if latest < sinceShown { dismiss() }
+        if latest < sinceShown { dismiss(); return }
+        // 修飾キーの操作は、ショートカットのキーを離し終わったあとのものだけ数える
+        guard !ignoringHeldModifiers else { return }
+        let sinceAllowed = min(sinceShown, now.timeIntervalSince(modifiersReleasedAt))
+        if IdleMonitor.secondsSince(.flagsChanged) < sinceAllowed { dismiss() }
+    }
+
+    private func markModifiersReleased() {
+        ignoringHeldModifiers = false
+        modifiersReleasedAt = Date()
     }
 
     private func observeSystem() {
