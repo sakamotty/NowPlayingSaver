@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let idleMonitor = IdleMonitor()
     private var settingsWindow: NSWindow?
     private var autoShowItem: NSMenuItem?
+    private var showNowItem: NSMenuItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupStatusItem()
@@ -23,6 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         overlay.onDismiss = { [weak self] in self?.idleMonitor.resume() }
         idleMonitor.onIdle = { [weak self] in self?.showScreensaver() }
         idleMonitor.start(settings: settings)
+        HotKeyManager.shared.onPressed = { [weak self] in self?.hotKeyPressed() }
+        HotKeyManager.shared.start(settings: settings)
         nowPlaying.requestPermissionIfNeeded()
 
         // 初回起動時(フォルダ未設定)は設定を開く
@@ -40,7 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         let menu = NSMenu()
-        menu.addItem(item("今すぐ表示", #selector(showNowAction), ""))
+        let showNow = item("今すぐ表示", #selector(showNowAction), "")
+        menu.addItem(showNow)
+        showNowItem = showNow
         menu.addItem(item("レイアウトを編集", #selector(editLayoutAction), ""))
         menu.addItem(.separator())
         let auto = item("操作がないときに自動で表示", #selector(toggleAutoShowAction), "")
@@ -68,13 +73,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuWillOpen(_ menu: NSMenu) {
         autoShowItem?.state = settings.autoShowEnabled ? .on : .off
+        // グローバルショートカットを今すぐ表示の横に表示する(メニューのキー操作としては使わない)
+        if let showNowItem {
+            let hotKey = settings.hotKeyEnabled && HotKeyManager.shared.registrationError == nil
+                ? "    " + settings.hotKey.displayString : ""
+            let font = NSFont.menuFont(ofSize: 0)
+            let title = NSMutableAttributedString(string: "今すぐ表示", attributes: [.font: font])
+            if !hotKey.isEmpty {
+                title.append(NSAttributedString(string: hotKey, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
+            }
+            showNowItem.attributedTitle = title
+        }
     }
 
-    private func showScreensaver() {
+    private func showScreensaver(heldModifiers: Bool = false) {
         // メニューを操作できる = 全画面表示は見えていない。編集モードが裏に残っている場合などは閉じてから出し直す
         if overlay.mode != nil { overlay.dismiss() }
         idleMonitor.pause()
-        overlay.show(.screensaver)
+        overlay.show(.screensaver, ignoringHeldModifiers: heldModifiers)
+    }
+
+    /// ショートカットで表示。表示中にもう一度押したら閉じる
+    private func hotKeyPressed() {
+        if overlay.mode == .screensaver {
+            overlay.dismiss()
+        } else {
+            showScreensaver(heldModifiers: true)
+        }
     }
 
     private func startEditing() {

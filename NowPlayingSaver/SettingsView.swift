@@ -24,6 +24,7 @@ private struct GeneralTab: View {
     @State private var loginEnabled = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
     @State private var automationStatus: String = ""
+    @ObservedObject private var hotKeys = HotKeyManager.shared
 
     var body: some View {
         Form {
@@ -41,6 +42,21 @@ private struct GeneralTab: View {
                         .foregroundStyle(.secondary)
                 }
                 Button("今すぐ表示") { AppActions.shared.showNow?() }
+            }
+            Section("キーボードショートカット") {
+                Toggle("ショートカットで表示する", isOn: $settings.hotKeyEnabled)
+                LabeledContent("ショートカット") {
+                    HotKeyRecorder(settings: settings, hotKeys: hotKeys)
+                }
+                .disabled(!settings.hotKeyEnabled)
+                if settings.hotKeyEnabled, let error = hotKeys.registrationError {
+                    Text("\(settings.hotKey.displayString) を使えません:\(error)。別の組み合わせを登録してください。")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+                Text("どのアプリを使っているときでも、このキーで表示します。表示中にもう一度押すと閉じます。macOSのショートカットと重なる組み合わせは登録できません。ほかの常駐アプリや、各アプリのメニューのショートカットと重なったときは確認できず、どちらかでそのキーが効かなくなります。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section("起動") {
                 Toggle("ログイン時に起動", isOn: $loginEnabled)
@@ -231,4 +247,72 @@ private struct BlocksTab: View {
     }
 
     private func pct(_ v: Double) -> String { "\(Int((v * 100).rounded()))%" }
+}
+
+// MARK: - Hot key recorder
+
+/// ボタンを押してからキーを押すと、その組み合わせを登録する
+private struct HotKeyRecorder: View {
+    @ObservedObject var settings: SettingsStore
+    @ObservedObject var hotKeys: HotKeyManager
+    @State private var recording = false
+    @State private var monitor: Any?
+    @State private var message: String?
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            HStack {
+                Button {
+                    recording ? stop() : start()
+                } label: {
+                    Text(recording ? "キーを押してください…" : settings.hotKey.displayString)
+                        .monospacedDigit()
+                        .frame(minWidth: 120)
+                }
+                .help("クリックしてから新しい組み合わせを押します(Escでキャンセル)")
+                Button("初期値に戻す") {
+                    stop()
+                    message = hotKeys.apply(.defaultCombo)
+                }
+                .disabled(settings.hotKey == .defaultCombo)
+            }
+            if let message {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .onDisappear { stop() }
+    }
+
+    private func start() {
+        message = nil
+        recording = true
+        hotKeys.suspend()
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            MainActor.assumeIsolated { record(event) }
+            return nil
+        }
+    }
+
+    private func record(_ event: NSEvent) {
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        if flags.isEmpty, event.keyCode == 53 { // Esc だけならキャンセル
+            stop()
+            return
+        }
+        let combo = HotKeyCombo(event: event)
+        stop()
+        message = hotKeys.apply(combo).map { "\(combo.displayString) は登録できません:\($0)" }
+    }
+
+    private func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        if recording {
+            recording = false
+            hotKeys.resume()
+        }
+    }
 }

@@ -166,6 +166,12 @@ final class SettingsStore: ObservableObject {
     @Published var hideWhenPaused: Bool { didSet { defaults.set(hideWhenPaused, forKey: Keys.hideWhenPaused) } }
     @Published var folderBookmark: Data? { didSet { defaults.set(folderBookmark, forKey: Keys.folderBookmark) } }
     @Published var folderPath: String { didSet { defaults.set(folderPath, forKey: Keys.folderPath) } }
+    @Published var hotKeyEnabled: Bool { didSet { defaults.set(hotKeyEnabled, forKey: Keys.hotKeyEnabled) } }
+    @Published var hotKey: HotKeyCombo {
+        didSet {
+            if let data = try? JSONEncoder().encode(hotKey) { defaults.set(data, forKey: Keys.hotKey) }
+        }
+    }
     @Published var infoBlock: InfoBlockConfig {
         didSet {
             if let data = try? JSONEncoder().encode(infoBlock) { defaults.set(data, forKey: Keys.infoBlock) }
@@ -186,6 +192,8 @@ final class SettingsStore: ObservableObject {
         static let folderBookmark = "folderBookmark"
         static let folderPath = "folderPath"
         static let infoBlock = "infoBlock"
+        static let hotKeyEnabled = "hotKeyEnabled"
+        static let hotKey = "hotKey"
         static let legacyBlocks = "blocks"
     }
 
@@ -202,6 +210,7 @@ final class SettingsStore: ObservableObject {
             Keys.respectAssertions: true,
             Keys.hideWhenPaused: true,
             Keys.folderPath: "",
+            Keys.hotKeyEnabled: true,
         ])
         autoShowEnabled = defaults.bool(forKey: Keys.autoShowEnabled)
         idleMinutes = defaults.double(forKey: Keys.idleMinutes)
@@ -215,6 +224,13 @@ final class SettingsStore: ObservableObject {
         hideWhenPaused = defaults.bool(forKey: Keys.hideWhenPaused)
         folderBookmark = defaults.data(forKey: Keys.folderBookmark)
         folderPath = defaults.string(forKey: Keys.folderPath) ?? ""
+        hotKeyEnabled = defaults.bool(forKey: Keys.hotKeyEnabled)
+        if let data = defaults.data(forKey: Keys.hotKey),
+           let decoded = try? JSONDecoder().decode(HotKeyCombo.self, from: data) {
+            hotKey = decoded
+        } else {
+            hotKey = .defaultCombo
+        }
 
         if let data = defaults.data(forKey: Keys.infoBlock),
            let decoded = try? JSONDecoder().decode(InfoBlockConfig.self, from: data) {
