@@ -55,6 +55,25 @@ enum TextAlign: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum VerticalAlign: String, Codable, CaseIterable, Identifiable {
+    case top, center, bottom
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .top: "上"
+        case .center: "中央"
+        case .bottom: "下"
+        }
+    }
+    var vertical: VerticalAlignment {
+        switch self {
+        case .top: .top
+        case .center: .center
+        case .bottom: .bottom
+        }
+    }
+}
+
 /// 曲情報ブロック(ジャケット + 曲名 / アーティスト / アルバム [年])の設定
 struct InfoBlockConfig: Codable, Equatable {
     var isVisible = true
@@ -71,6 +90,8 @@ struct InfoBlockConfig: Codable, Equatable {
     var color: RGBAColor = .white
     var backgroundOpacity: Double = 0.35
     var alignment: TextAlign = .leading
+    /// 文字の縦位置(ジャケットに対して / ブロック内で)
+    var verticalAlignment: VerticalAlign = .bottom
     var boldTitle = true
 
     static let artistScale = 0.64
@@ -93,6 +114,7 @@ struct InfoBlockConfig: Codable, Equatable {
         color = try c.decodeIfPresent(RGBAColor.self, forKey: .color) ?? d.color
         backgroundOpacity = try c.decodeIfPresent(Double.self, forKey: .backgroundOpacity) ?? d.backgroundOpacity
         alignment = try c.decodeIfPresent(TextAlign.self, forKey: .alignment) ?? d.alignment
+        verticalAlignment = try c.decodeIfPresent(VerticalAlign.self, forKey: .verticalAlignment) ?? d.verticalAlignment
         boldTitle = try c.decodeIfPresent(Bool.self, forKey: .boldTitle) ?? d.boldTitle
     }
 
