@@ -168,7 +168,7 @@ struct InfoBlockView: View {
     private func content(size: CGSize) -> some View {
         let titleSize = max(6, config.fontSize * canvas.height / 1000)
         let pad = titleSize * 0.3
-        let artSide = max(0, size.height - pad * 2)
+        let artSide = max(0, size.height - pad * 2) * min(max(config.artworkScale, 0.3), 1.0)
         let artwork = config.showArtwork ? track.artwork : nil
         let showPlaceholder = config.showArtwork && artwork == nil && editing
         let lines = self.lines
