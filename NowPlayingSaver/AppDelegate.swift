@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         overlay.onDismiss = { [weak self] in self?.idleMonitor.resume() }
         idleMonitor.onIdle = { [weak self] in self?.showScreensaver() }
         idleMonitor.start(settings: settings)
+        nowPlaying.requestPermissionIfNeeded()
 
         // 初回起動時(フォルダ未設定)は設定を開く
         if settings.folderBookmark == nil {
