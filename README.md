@@ -142,6 +142,7 @@ NowPlayingSaver/
 ├── NowPlaying.swift         分散通知の受け取りと AppleScript
 ├── Settings.swift           設定の保存
 ├── SettingsView.swift       設定画面
+├── StatusIcon.swift         メニューバーのアイコン(アプリアイコンと同じ形のテンプレート画像)
 └── Assets.xcassets          アプリアイコン
 Support/
 ├── Info.plist               LSUIElement、NSAppleEventsUsageDescription など
