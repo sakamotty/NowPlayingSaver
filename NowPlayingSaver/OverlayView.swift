@@ -196,10 +196,13 @@ struct InfoBlockView: View {
                         .frame(width: artSide, height: artSide)
                 }
                 if !lines.isEmpty {
+                    let syntheticBold = FontCatalog.needsSyntheticBold(family: config.fontFamily, bold: true)
                     VStack(alignment: config.alignment.horizontal, spacing: titleSize * 0.18) {
                         ForEach(lines) { line in
+                            let size = titleSize * line.scale
                             Text(line.text)
-                                .font(.system(size: titleSize * line.scale, weight: line.bold ? .bold : .regular))
+                                .font(FontCatalog.font(family: config.fontFamily, size: size, bold: line.bold))
+                                .modifier(SyntheticBold(active: line.bold && syntheticBold, color: config.color.color, size: size))
                                 .lineLimit(line.lineLimit)
                                 .minimumScaleFactor(0.4)
                                 .multilineTextAlignment(config.alignment.textAlignment)
@@ -295,5 +298,23 @@ struct EditToolbar: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.regularMaterial, in: Capsule())
+    }
+}
+
+/// 太字の無いフォントで太字にしたいとき、同じ色の文字をわずかにずらして重ね、太く見せる
+struct SyntheticBold: ViewModifier {
+    let active: Bool
+    let color: Color
+    let size: CGFloat
+
+    func body(content: Content) -> some View {
+        if active {
+            let d = max(0.5, size * 0.022)
+            content
+                .shadow(color: color, radius: 0, x: d, y: 0)
+                .shadow(color: color, radius: 0, x: 0, y: d * 0.5)
+        } else {
+            content
+        }
     }
 }

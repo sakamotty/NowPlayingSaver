@@ -203,6 +203,20 @@ private struct BlocksTab: View {
                 Text("曲名の大きさです。アーティストとアルバムはこれに比例して小さくなります。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                LabeledContent("フォント") {
+                    FontPickerButton(selection: block.fontFamily)
+                }
+                FontSampleView(config: settings.infoBlock)
+                if let family = FontCatalog.family(named: settings.infoBlock.fontFamily), !family.supportsJapanese {
+                    Label("このフォントには日本語の文字がありません。日本語の曲名などは、その部分だけシステムのフォントで表示されます。",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                } else {
+                    Text("曲名・アーティスト・アルバムのすべてに使います。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 ColorPicker("文字の色", selection: Binding(
                     get: { settings.infoBlock.color.color },
                     set: { settings.infoBlock.color = RGBAColor($0) }
@@ -314,5 +328,138 @@ private struct HotKeyRecorder: View {
             recording = false
             hotKeys.resume()
         }
+    }
+}
+
+// MARK: - Font picker
+
+/// 今のフォント名を表示し、押すとフォントの一覧を開くボタン
+private struct FontPickerButton: View {
+    @Binding var selection: String?
+    @State private var showing = false
+
+    var body: some View {
+        Button {
+            showing = true
+        } label: {
+            HStack(spacing: 4) {
+                Text(selection ?? "システム(初期値)")
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .popover(isPresented: $showing, arrowEdge: .trailing) {
+            FontPickerList(selection: $selection, isPresented: $showing)
+        }
+    }
+}
+
+/// フォント名をそのフォント自体で並べた一覧。日本語の無いフォントには印を付ける
+private struct FontPickerList: View {
+    @Binding var selection: String?
+    @Binding var isPresented: Bool
+    @State private var query = ""
+    @AppStorage("fontPickerJapaneseOnly") private var japaneseOnly = false
+
+    private var filtered: [FontCatalog.Family] {
+        FontCatalog.families.filter { family in
+            (!japaneseOnly || family.supportsJapanese)
+                && (query.isEmpty || family.name.localizedCaseInsensitiveContains(query))
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            TextField("フォントを検索", text: $query)
+                .textFieldStyle(.roundedBorder)
+            Toggle("日本語に対応したフォントだけ表示", isOn: $japaneseOnly)
+                .toggleStyle(.checkbox)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ScrollViewReader { proxy in
+                List {
+                    if query.isEmpty {
+                        row(name: nil, label: Text("システム(初期値)"), japanese: true)
+                    }
+                    ForEach(filtered) { family in
+                        row(name: family.name, label: label(for: family), japanese: family.supportsJapanese)
+                    }
+                }
+                .listStyle(.plain)
+                .onAppear {
+                    if let selection { proxy.scrollTo(selection, anchor: .center) }
+                }
+            }
+        }
+        .padding(12)
+        .frame(width: 340, height: 440)
+    }
+
+    private func label(for family: FontCatalog.Family) -> Text {
+        guard family.canShowOwnName, let ns = FontCatalog.nsFont(family: family.name, size: 15, bold: false) else {
+            return Text(family.name)
+        }
+        return Text(family.name).font(Font(ns as CTFont))
+    }
+
+    private func row(name: String?, label: Text, japanese: Bool) -> some View {
+        Button {
+            selection = name
+            isPresented = false
+        } label: {
+            HStack {
+                Image(systemName: "checkmark")
+                    .opacity(selection == name ? 1 : 0)
+                    .frame(width: 14)
+                label
+                    .lineLimit(1)
+                Spacer()
+                if !japanese {
+                    Text("日本語なし")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .id(name ?? "")
+    }
+}
+
+/// 選んでいるフォント・色・太字で、曲情報の見本を表示する
+private struct FontSampleView: View {
+    let config: InfoBlockConfig
+
+    var body: some View {
+        let title: CGFloat = 24
+        let lines: [(String, CGFloat, Bool)] = [
+            ("曲名のサンプル Song Title", title, config.boldTitle),
+            ("アーティスト名 Artist", title * InfoBlockConfig.artistScale, false),
+            ("アルバム名 Album [2024]", title * InfoBlockConfig.albumScale, false),
+        ]
+        let synthetic = FontCatalog.needsSyntheticBold(family: config.fontFamily, bold: true)
+        VStack(alignment: config.alignment.horizontal, spacing: title * 0.18) {
+            ForEach(lines.indices, id: \.self) { i in
+                let (text, size, bold) = lines[i]
+                Text(text)
+                    .font(FontCatalog.font(family: config.fontFamily, size: size, bold: bold))
+                    .modifier(SyntheticBold(active: bold && synthetic, color: config.color.color, size: size))
+                    .lineLimit(1)
+            }
+        }
+        .foregroundStyle(config.color.color)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: config.alignment.horizontal, vertical: .center))
+        .background {
+            // 写真の上に背景の濃さを重ねたときの見え方
+            ZStack {
+                LinearGradient(colors: [Color(white: 0.35), Color(white: 0.18)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                Color.black.opacity(config.backgroundOpacity)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .accessibilityLabel("フォントの見本")
     }
 }

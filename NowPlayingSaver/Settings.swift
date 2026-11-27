@@ -93,6 +93,8 @@ struct InfoBlockConfig: Codable, Equatable {
     /// 文字の縦位置(ジャケットに対して / ブロック内で)
     var verticalAlignment: VerticalAlign = .bottom
     var boldTitle = true
+    /// フォントのファミリー名。nil はシステムフォント。曲名・アーティスト・アルバムの3行すべてに使う
+    var fontFamily: String?
 
     static let artistScale = 0.64
     static let albumScale = 0.5
@@ -116,6 +118,7 @@ struct InfoBlockConfig: Codable, Equatable {
         alignment = try c.decodeIfPresent(TextAlign.self, forKey: .alignment) ?? d.alignment
         verticalAlignment = try c.decodeIfPresent(VerticalAlign.self, forKey: .verticalAlignment) ?? d.verticalAlignment
         boldTitle = try c.decodeIfPresent(Bool.self, forKey: .boldTitle) ?? d.boldTitle
+        fontFamily = try c.decodeIfPresent(String.self, forKey: .fontFamily)
     }
 
     /// 旧形式(ブロックごとに別配置)の保存データから、全ブロックを囲む範囲と曲名の見た目を引き継ぐ
