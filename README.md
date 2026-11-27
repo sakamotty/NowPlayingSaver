@@ -141,11 +141,14 @@ NowPlayingSaver/
 ├── Photos.swift             画像の縮小読み込み、シャッフル、電源の状態
 ├── NowPlaying.swift         分散通知の受け取りと AppleScript
 ├── Settings.swift           設定の保存
-└── SettingsView.swift       設定画面
+├── SettingsView.swift       設定画面
+└── Assets.xcassets          アプリアイコン
 Support/
 ├── Info.plist               LSUIElement、NSAppleEventsUsageDescription など
 └── NowPlayingSaver.entitlements
 ```
+
+アイコンを差し替えるときは、`.icns` を `iconutil -c iconset <ファイル>.icns` で書き出し、できた画像(ファイル名は同じ)で `NowPlayingSaver/Assets.xcassets/AppIcon.appiconset` の画像を置き換えます。
 
 App Sandbox は無効にしています(ミュージックへの AppleScript と分散通知を使うため)。
 
