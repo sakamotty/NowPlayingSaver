@@ -37,9 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func setupStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: "photo.on.rectangle", accessibilityDescription: "Now Playing Saver")
-            image?.isTemplate = true
-            button.image = image
+            // アプリアイコンと同じ形のテンプレート画像(ライト/ダークで自動的に色が変わる)
+            button.image = StatusIcon.image()
         }
 
         let menu = NSMenu()
