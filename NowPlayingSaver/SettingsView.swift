@@ -98,7 +98,7 @@ private struct GeneralTab: View {
     }
 
     private func requestAutomation(_ source: PlayerSource) {
-        automationStatus[source] = "確認中…"
+        automationStatus[source] = String(localized: "確認中…")
         Task {
             let status = await Task.detached { PlayerScript.permissionStatus(for: source, ask: true) }.value
             automationStatus[source] = describe(status, source: source)
@@ -107,11 +107,11 @@ private struct GeneralTab: View {
 
     private func describe(_ status: OSStatus, source: PlayerSource) -> String {
         switch Int(status) {
-        case Int(noErr): "許可されています"
-        case -1743: "拒否されています(システム設定 > プライバシーとセキュリティ > オートメーション)"
-        case -1744: "未確認です"
-        case -600: "\(source.displayName)が起動していません"
-        default: "状態不明 (\(status))"
+        case Int(noErr): String(localized: "許可されています")
+        case -1743: String(localized: "拒否されています(システム設定 > プライバシーとセキュリティ > オートメーション)")
+        case -1744: String(localized: "未確認です")
+        case -600: String(localized: "\(source.displayName)が起動していません")
+        default: String(localized: "状態不明 (\(status))")
         }
     }
 }
@@ -129,7 +129,7 @@ private struct PhotosTab: View {
             Section("フォルダ") {
                 HStack {
                     Image(systemName: "folder")
-                    Text(settings.folderPath.isEmpty ? "未選択" : settings.folderPath)
+                    Text(settings.folderPath.isEmpty ? String(localized: "未選択") : settings.folderPath)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .foregroundStyle(settings.folderPath.isEmpty ? .secondary : .primary)
@@ -166,7 +166,7 @@ private struct PhotosTab: View {
     }
 
     private func label(for seconds: Double) -> String {
-        seconds < 60 ? "\(Int(seconds)) 秒" : "\(Int(seconds / 60)) 分"
+        seconds < 60 ? String(localized: "\(Int(seconds)) 秒") : String(localized: "\(Int(seconds / 60)) 分")
     }
 }
 
@@ -289,7 +289,7 @@ private struct HotKeyRecorder: View {
                 Button {
                     recording ? stop() : start()
                 } label: {
-                    Text(recording ? "キーを押してください…" : settings.hotKey.displayString)
+                    Text(recording ? String(localized: "キーを押してください…") : settings.hotKey.displayString)
                         .monospacedDigit()
                         .frame(minWidth: 120)
                 }
@@ -328,7 +328,7 @@ private struct HotKeyRecorder: View {
         }
         let combo = HotKeyCombo(event: event)
         stop()
-        message = hotKeys.apply(combo).map { "\(combo.displayString) は登録できません:\($0)" }
+        message = hotKeys.apply(combo).map { String(localized: "\(combo.displayString) は登録できません:\($0)") }
     }
 
     private func stop() {
@@ -353,7 +353,7 @@ private struct FontPickerButton: View {
             showing = true
         } label: {
             HStack(spacing: 4) {
-                Text(selection ?? "システム(初期値)")
+                Text(selection ?? String(localized: "システム(初期値)"))
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2)
@@ -445,9 +445,9 @@ private struct FontSampleView: View {
     var body: some View {
         let title: CGFloat = 24
         let lines: [(String, CGFloat, Bool)] = [
-            ("曲名のサンプル Song Title", title, config.boldTitle),
-            ("アーティスト名 Artist", title * InfoBlockConfig.artistScale, false),
-            ("アルバム名 Album [2024]", title * InfoBlockConfig.albumScale, false),
+            (String(localized: "曲名のサンプル Song Title"), title, config.boldTitle),
+            (String(localized: "アーティスト名 Artist"), title * InfoBlockConfig.artistScale, false),
+            (String(localized: "アルバム名 Album [2024]"), title * InfoBlockConfig.albumScale, false),
         ]
         let synthetic = FontCatalog.needsSyntheticBold(family: config.fontFamily, bold: true)
         VStack(alignment: config.alignment.horizontal, spacing: title * 0.18) {
