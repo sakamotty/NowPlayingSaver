@@ -16,7 +16,7 @@ enum PlayerSource: String, CaseIterable, Identifiable, Sendable {
 
     var displayName: String {
         switch self {
-        case .music: "ミュージック"
+        case .music: String(localized: "ミュージック")
         case .spotify: "Spotify"
         }
     }

@@ -1,0 +1,1095 @@
+{
+  "sourceLanguage": "ja",
+  "strings": {
+    "%@ は登録できません:%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can't be used: %@"
+          }
+        }
+      }
+    },
+    "%@ を使えません:%@。別の組み合わせを登録してください。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can't be used: %@. Please choose a different combination."
+          }
+        }
+      }
+    },
+    "%@が起動していません": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is not running"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld 分": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld 秒": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sec"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "shouldTranslate": false
+    },
+    "Now Playing Saver 設定": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now Playing Saver Settings"
+          }
+        }
+      }
+    },
+    "Spotifyには年の情報がないため、アルバム名だけを表示します。ジャケット画像はSpotifyのサーバーから取得します。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify doesn't provide the year, so only the album name is shown. Artwork is downloaded from Spotify's servers."
+          }
+        }
+      }
+    },
+    "jpg / heic / png をサブフォルダも含めてシャッフル表示します。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows jpg / heic / png files, including subfolders, in random order."
+          }
+        }
+      }
+    },
+    "macOSで使われているショートカットです": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a shortcut used by macOS"
+          }
+        }
+      }
+    },
+    "macOSのアプリ切り替え(⌘Tab)で使われています": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's used by the macOS app switcher (⌘Tab)"
+          }
+        }
+      }
+    },
+    "macOSのキーボードショートカット(システム設定 > キーボード)で使われています": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's used by a macOS keyboard shortcut (System Settings > Keyboard)"
+          }
+        }
+      }
+    },
+    "×%lld": {
+      "shouldTranslate": false
+    },
+    "⌘だけ(または⌘⇧だけ)の組み合わせは、ほとんどのアプリで使われています。⌥か⌃も加えてください": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combinations with only ⌘ (or only ⌘⇧) are used by most apps. Add ⌥ or ⌃ as well"
+          }
+        }
+      }
+    },
+    "⌘・⌥・⌃のどれかを含めてください(文字の入力とぶつかるため)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include ⌘, ⌥ or ⌃ (otherwise it would conflict with typing)"
+          }
+        }
+      }
+    },
+    "このフォントには日本語の文字がありません。日本語の曲名などは、その部分だけシステムのフォントで表示されます。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This font has no Japanese characters. Japanese text in titles and names is shown in the system font."
+          }
+        }
+      }
+    },
+    "すべてのディスプレイにスライドショーを表示": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the slideshow on all displays"
+          }
+        }
+      }
+    },
+    "すべて初期値に戻す": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset All"
+          }
+        }
+      }
+    },
+    "どのアプリを使っているときでも、このキーで表示します。表示中にもう一度押すと閉じます。macOSのショートカットと重なる組み合わせは登録できません。ほかの常駐アプリや、各アプリのメニューのショートカットと重なったときは確認できず、どちらかでそのキーが効かなくなります。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the screen saver from any app. Press it again to close. Combinations used by macOS can't be registered. Conflicts with other background apps or with app menu shortcuts can't be detected; in that case the key works in only one of them."
+          }
+        }
+      }
+    },
+    "ほかのアプリがこのショートカットを使っています": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another app is using this shortcut"
+          }
+        }
+      }
+    },
+    "ゆっくりズーム(Ken Burns)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow zoom (Ken Burns)"
+          }
+        }
+      }
+    },
+    "アルバム [年]": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album [Year]"
+          }
+        }
+      }
+    },
+    "アルバム名 Album [2024]": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album [2024]"
+          }
+        }
+      }
+    },
+    "アルバム名 [2024]": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album [2024]"
+          }
+        }
+      }
+    },
+    "アーティスト": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artist"
+          }
+        }
+      }
+    },
+    "アーティスト名": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artist"
+          }
+        }
+      }
+    },
+    "アーティスト名 Artist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artist"
+          }
+        }
+      }
+    },
+    "オフのときはメインディスプレイ以外を黒で覆います(省電力)。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When off, other displays are covered in black (saves power)."
+          }
+        }
+      }
+    },
+    "キーを押してください…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press keys…"
+          }
+        }
+      }
+    },
+    "キーボードショートカット": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyboard Shortcut"
+          }
+        }
+      }
+    },
+    "クリックしてから新しい組み合わせを押します(Escでキャンセル)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click, then press the new combination (Esc to cancel)"
+          }
+        }
+      }
+    },
+    "システム(初期値)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System (Default)"
+          }
+        }
+      }
+    },
+    "ショートカット": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcut"
+          }
+        }
+      }
+    },
+    "ショートカットで表示する": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show with a keyboard shortcut"
+          }
+        }
+      }
+    },
+    "ショートカットを登録できませんでした (%d)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't register the shortcut (%d)"
+          }
+        }
+      }
+    },
+    "ジャケット": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artwork"
+          }
+        }
+      }
+    },
+    "ジャケットの大きさ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artwork size"
+          }
+        }
+      }
+    },
+    "ジャケット・曲名・アーティスト・アルバム [年] を1つのブロックにまとめて表示します。ジャケットが無い曲は、その分を詰めて文字だけを表示します。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the artwork, title, artist and album [year] together in one block. For songs without artwork, only the text is shown."
+          }
+        }
+      }
+    },
+    "スライドショーに使う写真のフォルダを選んでください": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the folder of photos for the slideshow"
+          }
+        }
+      }
+    },
+    "ドラッグで移動、右下の角でサイズ変更(Escで終了)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to move, drag the bottom-right corner to resize (Esc to finish)"
+          }
+        }
+      }
+    },
+    "バッテリー駆動中の倍率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multiplier on battery"
+          }
+        }
+      }
+    },
+    "バッテリー駆動中は間隔を長くする": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a longer interval on battery"
+          }
+        }
+      }
+    },
+    "フォルダ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        }
+      }
+    },
+    "フォント": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Font"
+          }
+        }
+      }
+    },
+    "フォントの見本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Font sample"
+          }
+        }
+      }
+    },
+    "フォントを検索": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search fonts"
+          }
+        }
+      }
+    },
+    "ブロックの高さに対する比率です。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relative to the height of the block."
+          }
+        }
+      }
+    },
+    "ミュージック": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        }
+      }
+    },
+    "ミュージックとSpotifyの曲情報を表示します。ジャケット画像(ミュージックは年も)の取得に、各アプリの操作許可が必要です。使うアプリを起動した状態で押してください。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows track info from Music and Spotify. Getting the artwork (and the year, for Music) needs permission to control each app. Open the app you use, then click the button."
+          }
+        }
+      }
+    },
+    "レイアウト": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout"
+          }
+        }
+      }
+    },
+    "レイアウトを編集": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Layout"
+          }
+        }
+      }
+    },
+    "レイアウトを編集…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Layout…"
+          }
+        }
+      }
+    },
+    "ログイン時に起動": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch at login"
+          }
+        }
+      }
+    },
+    "一時停止中はブロックを隠す": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide the block while paused"
+          }
+        }
+      }
+    },
+    "一般": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        }
+      }
+    },
+    "上": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top"
+          }
+        }
+      }
+    },
+    "下": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom"
+          }
+        }
+      }
+    },
+    "中央": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center"
+          }
+        }
+      }
+    },
+    "今すぐ表示": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Now"
+          }
+        }
+      }
+    },
+    "位置・大きさ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position & size"
+          }
+        }
+      }
+    },
+    "写真": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos"
+          }
+        }
+      }
+    },
+    "写真フォルダが未設定です(設定 > 写真)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photo folder selected (Settings > Photos)"
+          }
+        }
+      }
+    },
+    "切り替え": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transitions"
+          }
+        }
+      }
+    },
+    "切り替え間隔": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interval"
+          }
+        }
+      }
+    },
+    "初期値に戻す": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "動画再生中など、スリープ防止中のアプリがあるときは表示しない": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't show while an app is preventing sleep (e.g. playing video)"
+          }
+        }
+      }
+    },
+    "右": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right"
+          }
+        }
+      }
+    },
+    "完了": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "左": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left"
+          }
+        }
+      }
+    },
+    "左 %@  上 %@  幅 %@  高さ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "X %@  Y %@  W %@  H %@"
+          }
+        }
+      }
+    },
+    "常にアニメーションするため電力を多く使います。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses more power because it is always animating."
+          }
+        }
+      }
+    },
+    "拒否されています(システム設定 > プライバシーとセキュリティ > オートメーション)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denied (System Settings > Privacy & Security > Automation)"
+          }
+        }
+      }
+    },
+    "操作がないときに自動で表示": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Automatically When Idle"
+          }
+        }
+      }
+    },
+    "操作がないときに自動で表示する": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show automatically when idle"
+          }
+        }
+      }
+    },
+    "操作がない状態が %lld 分続いたら表示": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show after %lld min of inactivity"
+          }
+        }
+      }
+    },
+    "文字の大きさ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text size"
+          }
+        }
+      }
+    },
+    "文字の大きさは画面の高さに対する比率、位置と大きさは画面サイズに対する比率で保存されます。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text size is saved relative to the screen height, and position and size relative to the screen size."
+          }
+        }
+      }
+    },
+    "文字の色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text color"
+          }
+        }
+      }
+    },
+    "文字をジャケットの上端・中央・下端のどこにそろえるかです。ジャケットが無いときは、ブロックの中での位置になります。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aligns the text with the top, middle or bottom of the artwork. Without artwork, it's the position within the block."
+          }
+        }
+      }
+    },
+    "日本語なし": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Japanese"
+          }
+        }
+      }
+    },
+    "日本語に対応したフォントだけ表示": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show only fonts with Japanese"
+          }
+        }
+      }
+    },
+    "曲名": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title"
+          }
+        }
+      }
+    },
+    "曲名のサンプル Song Title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Song Title"
+          }
+        }
+      }
+    },
+    "曲名の大きさです。アーティストとアルバムはこれに比例して小さくなります。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The size of the title. Artist and album are scaled down in proportion."
+          }
+        }
+      }
+    },
+    "曲名を太字にする": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bold title"
+          }
+        }
+      }
+    },
+    "曲名・アーティスト・アルバムのすべてに使います。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used for the title, artist and album."
+          }
+        }
+      }
+    },
+    "曲情報": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track Info"
+          }
+        }
+      }
+    },
+    "曲情報ブロック": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track Info"
+          }
+        }
+      }
+    },
+    "未確認です": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not yet decided"
+          }
+        }
+      }
+    },
+    "未選択": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not selected"
+          }
+        }
+      }
+    },
+    "横の揃え": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal alignment"
+          }
+        }
+      }
+    },
+    "状態不明 (%d)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown status (%d)"
+          }
+        }
+      }
+    },
+    "画面いっぱいに表示(はみ出す部分は切り取り)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill the screen (crop the edges)"
+          }
+        }
+      }
+    },
+    "確認中…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
+          }
+        }
+      }
+    },
+    "終了": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
+          }
+        }
+      }
+    },
+    "縦の揃え": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertical alignment"
+          }
+        }
+      }
+    },
+    "背景の濃さ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background opacity"
+          }
+        }
+      }
+    },
+    "自動表示はオフです。メニューの「今すぐ表示」で表示できます。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic display is off. Use \"Show Now\" in the menu to show it."
+          }
+        }
+      }
+    },
+    "表示": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display"
+          }
+        }
+      }
+    },
+    "表示する": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        }
+      }
+    },
+    "表示する項目": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items"
+          }
+        }
+      }
+    },
+    "見た目": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        }
+      }
+    },
+    "設定…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        }
+      }
+    },
+    "許可されています": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed"
+          }
+        }
+      }
+    },
+    "許可を確認・リクエスト": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check / Request Permission"
+          }
+        }
+      }
+    },
+    "起動": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup"
+          }
+        }
+      }
+    },
+    "選択": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        }
+      }
+    },
+    "選択…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose…"
+          }
+        }
+      }
+    },
+    "配置を初期値に戻す": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Layout"
+          }
+        }
+      }
+    },
+    "音楽アプリへのアクセス(オートメーション)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access to Music Apps (Automation)"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -135,19 +135,19 @@ final class HotKeyManager: ObservableObject {
         let m = combo.modifiers
         let cmd = UInt32(cmdKey), shift = UInt32(shiftKey), opt = UInt32(optionKey), ctrl = UInt32(controlKey)
         if m & (cmd | opt | ctrl) == 0 {
-            return "⌘・⌥・⌃のどれかを含めてください(文字の入力とぶつかるため)"
+            return String(localized: "⌘・⌥・⌃のどれかを含めてください(文字の入力とぶつかるため)")
         }
         if m & ~(cmd | shift) == 0 {
-            return "⌘だけ(または⌘⇧だけ)の組み合わせは、ほとんどのアプリで使われています。⌥か⌃も加えてください"
+            return String(localized: "⌘だけ(または⌘⇧だけ)の組み合わせは、ほとんどのアプリで使われています。⌥か⌃も加えてください")
         }
         if reserved.contains(where: { $0.keyCode == combo.keyCode && $0.modifiers == m }) {
-            return "macOSで使われているショートカットです"
+            return String(localized: "macOSで使われているショートカットです")
         }
         if combo.keyCode == UInt32(kVK_Tab), m & cmd != 0 {
-            return "macOSのアプリ切り替え(⌘Tab)で使われています"
+            return String(localized: "macOSのアプリ切り替え(⌘Tab)で使われています")
         }
         if systemShortcuts().contains(where: { $0.keyCode == combo.keyCode && $0.modifiers == m }) {
-            return "macOSのキーボードショートカット(システム設定 > キーボード)で使われています"
+            return String(localized: "macOSのキーボードショートカット(システム設定 > キーボード)で使われています")
         }
         return nil
     }
@@ -177,9 +177,9 @@ final class HotKeyManager: ObservableObject {
 
     private static func describe(_ status: OSStatus) -> String {
         if status == OSStatus(eventHotKeyExistsErr) {
-            return "ほかのアプリがこのショートカットを使っています"
+            return String(localized: "ほかのアプリがこのショートカットを使っています")
         }
-        return "ショートカットを登録できませんでした (\(status))"
+        return String(localized: "ショートカットを登録できませんでした (\(status))")
     }
 
     // MARK: - Carbon

@@ -42,18 +42,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         let menu = NSMenu()
-        let showNow = item("今すぐ表示", #selector(showNowAction), "")
+        let showNow = item(String(localized: "今すぐ表示"), #selector(showNowAction), "")
         menu.addItem(showNow)
         showNowItem = showNow
-        menu.addItem(item("レイアウトを編集", #selector(editLayoutAction), ""))
+        menu.addItem(item(String(localized: "レイアウトを編集"), #selector(editLayoutAction), ""))
         menu.addItem(.separator())
-        let auto = item("操作がないときに自動で表示", #selector(toggleAutoShowAction), "")
+        let auto = item(String(localized: "操作がないときに自動で表示"), #selector(toggleAutoShowAction), "")
         menu.addItem(auto)
         autoShowItem = auto
         menu.addItem(.separator())
-        menu.addItem(item("設定…", #selector(openSettingsAction), ","))
+        menu.addItem(item(String(localized: "設定…"), #selector(openSettingsAction), ","))
         menu.addItem(.separator())
-        menu.addItem(item("終了", #selector(quitAction), "q"))
+        menu.addItem(item(String(localized: "終了"), #selector(quitAction), "q"))
         menu.delegate = self
         statusItem.menu = menu
     }
@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let hotKey = settings.hotKeyEnabled && HotKeyManager.shared.registrationError == nil
                 ? "    " + settings.hotKey.displayString : ""
             let font = NSFont.menuFont(ofSize: 0)
-            let title = NSMutableAttributedString(string: "今すぐ表示", attributes: [.font: font])
+            let title = NSMutableAttributedString(string: String(localized: "今すぐ表示"), attributes: [.font: font])
             if !hotKey.isEmpty {
                 title.append(NSAttributedString(string: hotKey, attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor]))
             }
@@ -115,7 +115,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settingsWindow == nil {
             let host = NSHostingController(rootView: SettingsView(settings: settings))
             let window = NSWindow(contentViewController: host)
-            window.title = "Now Playing Saver 設定"
+            window.title = String(localized: "Now Playing Saver 設定")
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
             window.center()

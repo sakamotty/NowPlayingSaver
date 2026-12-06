@@ -34,9 +34,9 @@ enum TextAlign: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .leading: "左"
-        case .center: "中央"
-        case .trailing: "右"
+        case .leading: String(localized: "左")
+        case .center: String(localized: "中央")
+        case .trailing: String(localized: "右")
         }
     }
     var horizontal: HorizontalAlignment {
@@ -60,9 +60,9 @@ enum VerticalAlign: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .top: "上"
-        case .center: "中央"
-        case .bottom: "下"
+        case .top: String(localized: "上")
+        case .center: String(localized: "中央")
+        case .bottom: String(localized: "下")
         }
     }
     var vertical: VerticalAlignment {
@@ -263,8 +263,8 @@ final class SettingsStore: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "選択"
-        panel.message = "スライドショーに使う写真のフォルダを選んでください"
+        panel.prompt = String(localized: "選択")
+        panel.message = String(localized: "スライドショーに使う写真のフォルダを選んでください")
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }
         folderBookmark = Self.makeBookmark(url)

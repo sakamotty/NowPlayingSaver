@@ -153,13 +153,13 @@ struct InfoBlockView: View {
         }
         var result: [Line] = []
         if config.showTitle {
-            result.append(Line(id: 0, text: pick(track.name, "曲名"), scale: 1, bold: config.boldTitle, lineLimit: 2))
+            result.append(Line(id: 0, text: pick(track.name, String(localized: "曲名")), scale: 1, bold: config.boldTitle, lineLimit: 2))
         }
         if config.showArtist {
-            result.append(Line(id: 1, text: pick(track.artist, "アーティスト名"), scale: InfoBlockConfig.artistScale, bold: false, lineLimit: 1))
+            result.append(Line(id: 1, text: pick(track.artist, String(localized: "アーティスト名")), scale: InfoBlockConfig.artistScale, bold: false, lineLimit: 1))
         }
         if config.showAlbum {
-            result.append(Line(id: 2, text: pick(track.albumLine, "アルバム名 [2024]"), scale: InfoBlockConfig.albumScale, bold: false, lineLimit: 1))
+            result.append(Line(id: 2, text: pick(track.albumLine, String(localized: "アルバム名 [2024]")), scale: InfoBlockConfig.albumScale, bold: false, lineLimit: 1))
         }
         return result.filter { !$0.text.isEmpty }
     }

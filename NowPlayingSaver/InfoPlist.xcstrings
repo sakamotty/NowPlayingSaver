@@ -1,0 +1,24 @@
+{
+  "sourceLanguage": "ja",
+  "version": "1.0",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "comment": "Privacy - AppleEvents Sending Usage Description",
+      "extractionState": "manual",
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中の曲のジャケット画像や年を表示するために、ミュージックアプリやSpotifyから情報を取得します。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now Playing Saver gets information from Music and Spotify to show the artwork and year of the current song."
+          }
+        }
+      }
+    }
+  }
+}
