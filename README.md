@@ -21,7 +21,23 @@
 - macOS 14 Sonoma 以降(Apple シリコン / Intel)
 - ミュージックアプリ(曲情報の表示に使います)
 
-## ビルド
+## ダウンロードとインストール
+
+1. [Releases](https://github.com/sakamotty/NowPlayingSaver/releases/latest) から `NowPlayingSaver.dmg` をダウンロードします
+2. dmg を開き、`NowPlayingSaver.app` を隣の「Applications」フォルダにドラッグします
+3. アプリケーションフォルダから Now Playing Saver を開きます
+
+アプリは Apple の公証を受けていないので、初回は「開けません」という警告が出て起動を止められます。次の手順で開いてください。
+
+1. 警告は「完了」で閉じます
+2. 「システム設定 > プライバシーとセキュリティ」を開き、下の方にある「"NowPlayingSaver"は開かれませんでした」の横の「このまま開く」を押します
+3. もう一度確認が出たら「開く」を押します
+
+2 回目からは普通に起動できます。起動するとメニューバーにアイコンが出ます(Dock には出ません)。
+
+ログイン時に自動で起動したい場合は、設定の「一般」タブで「ログイン時に起動」をオンにしてください。アプリの置き場所を変えたときは、一度オフにしてからオンにし直してください。
+
+## ソースからビルドする
 
 Xcode が必要です。コマンドラインでビルドする場合:
 
@@ -33,15 +49,11 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Now
 
 Xcode で `NowPlayingSaver.xcodeproj` を開いてビルド・実行することもできます。
 
-## インストール
-
-ビルドしたアプリを `/Applications` にコピーします。
+ビルドしたアプリは `/Applications` にコピーして使います。
 
 ```bash
 ditto build/Release/NowPlayingSaver.app /Applications/NowPlayingSaver.app
 ```
-
-ログイン時に自動で起動したい場合は、設定の「一般」タブで「ログイン時に起動」をオンにしてください。アプリの置き場所を変えたときは、一度オフにしてからオンにし直してください。
 
 ## 初回起動時に必要な設定
 
@@ -95,9 +107,13 @@ ditto build/Release/NowPlayingSaver.app /Applications/NowPlayingSaver.app
 - 初期設定ではメインディスプレイだけにスライドショーを表示し、ほかのディスプレイは黒で覆います
 - 曲の変化はミュージックの分散通知 `com.apple.Music.playerInfo` で受け取ります(ポーリングなし)。年とジャケットは、表示中に曲が変わったときだけ AppleScript で取得します。ミュージックが起動していなければ AppleScript は送りません
 
-## 他の人と共有する
+## リリースの作り方
 
-アプリをディスクイメージ(.dmg)にまとめると、開いたときにアプリとアプリケーションフォルダへのショートカットが並び、ドラッグ&ドロップでインストールできます。
+配布用の dmg はリポジトリには入れず、GitHub の Releases に添付します(バイナリを Git の履歴に積み重ねないため)。
+
+1. 版を上げます。`NowPlayingSaver.xcodeproj` の `MARKETING_VERSION`(表示される版、例: 1.1)と `CURRENT_PROJECT_VERSION`(ビルド番号)を書き換えてコミットします
+2. Release でビルドします(「ソースからビルドする」を参照)
+3. 次のコマンドで dmg を作ります。開いたときにアプリとアプリケーションフォルダへのショートカットが並び、ドラッグ&ドロップでインストールできる形になります
 
 ```bash
 STAGE=$(mktemp -d)
@@ -131,11 +147,15 @@ hdiutil convert "$STAGE/rw.dmg" -format UDZO -imagekey zlib-level=9 -ov -o dist/
 
 `osascript` の行で Finder の操作許可を求められたら許可してください。`dist/` は `.gitignore` で除外しています。
 
-受け取った人が開くときの注意:
+4. タグを付けてリリースを作り、dmg を添付します(版の数字は 1 で決めたものに合わせます)
 
-- アプリは Apple の公証を受けていないので、初回は macOS に起動を止められます。「システム設定 > プライバシーとセキュリティ」の下の方にある「このまま開く」を押すと起動できます
-- 写真フォルダの選択とミュージックの操作許可は、受け取った人の Mac でも必要です
-- 警告なしで開けるようにするには、Apple Developer Program に登録し、Developer ID で署名して公証を受ける必要があります
+   ```bash
+   gh release create v1.0 dist/NowPlayingSaver.dmg --title "Now Playing Saver 1.0" --notes "変更点を書く"
+   ```
+
+README の「ダウンロードとインストール」のリンクは常に最新のリリースを指すので、リリースのたびに書き換える必要はありません。
+
+警告なしで開けるようにするには、Apple Developer Program(年額)に登録し、Developer ID で署名して公証を受ける必要があります。
 
 ## ファイル構成
 
