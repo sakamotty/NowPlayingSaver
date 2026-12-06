@@ -23,7 +23,7 @@ private struct GeneralTab: View {
     @ObservedObject var settings: SettingsStore
     @State private var loginEnabled = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
-    @State private var automationStatus: String = ""
+    @State private var automationStatus: [PlayerSource: String] = [:]
     @ObservedObject private var hotKeys = HotKeyManager.shared
 
     var body: some View {
@@ -73,34 +73,44 @@ private struct GeneralTab: View {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
             }
-            Section("ミュージックへのアクセス(オートメーション)") {
-                Text("年とジャケット画像の取得に、ミュージックアプリの操作許可が必要です。ミュージックを起動した状態で押してください。")
+            Section("音楽アプリへのアクセス(オートメーション)") {
+                Text("ミュージックとSpotifyの曲情報を表示します。ジャケット画像(ミュージックは年も)の取得に、各アプリの操作許可が必要です。使うアプリを起動した状態で押してください。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                HStack {
-                    Button("許可を確認・リクエスト") { requestAutomation() }
-                    Text(automationStatus).font(.caption)
+                ForEach(PlayerSource.allCases) { source in
+                    HStack {
+                        Text(source.displayName).frame(width: 80, alignment: .leading)
+                        Button("許可を確認・リクエスト") { requestAutomation(source) }
+                        Text(automationStatus[source] ?? "").font(.caption)
+                    }
                 }
+                Text("Spotifyには年の情報がないため、アルバム名だけを表示します。ジャケット画像はSpotifyのサーバーから取得します。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .onAppear { automationStatus = describe(MusicScript.permissionStatus(ask: false)) }
-    }
-
-    private func requestAutomation() {
-        automationStatus = "確認中…"
-        Task {
-            let status = await Task.detached { MusicScript.permissionStatus(ask: true) }.value
-            automationStatus = describe(status)
+        .onAppear {
+            for source in PlayerSource.allCases {
+                automationStatus[source] = describe(PlayerScript.permissionStatus(for: source, ask: false), source: source)
+            }
         }
     }
 
-    private func describe(_ status: OSStatus) -> String {
+    private func requestAutomation(_ source: PlayerSource) {
+        automationStatus[source] = "確認中…"
+        Task {
+            let status = await Task.detached { PlayerScript.permissionStatus(for: source, ask: true) }.value
+            automationStatus[source] = describe(status, source: source)
+        }
+    }
+
+    private func describe(_ status: OSStatus, source: PlayerSource) -> String {
         switch Int(status) {
         case Int(noErr): "許可されています"
         case -1743: "拒否されています(システム設定 > プライバシーとセキュリティ > オートメーション)"
         case -1744: "未確認です"
-        case -600: "ミュージックが起動していません"
+        case -600: "\(source.displayName)が起動していません"
         default: "状態不明 (\(status))"
         }
     }
