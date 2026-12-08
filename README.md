@@ -6,7 +6,7 @@ A screen-saver-style menu bar app for macOS 14 and later. It shows a photo slide
 
 When you've been idle for a while it goes full screen, and it closes as soon as you move the mouse or press a key. It's designed for laptops, so it uses as little power as possible while waiting and while showing.
 
-![Now Playing Saver showing a mountain lake photo with the track info block in the bottom-left corner](docs/screenshot.jpg)
+![Now Playing Saver showing a sunset over calm water with the track info block in the bottom-left corner](docs/screenshot.jpg)
 
 ## Features
 
@@ -164,4 +164,4 @@ App Sandbox is off, because the app uses AppleScript and distributed notificatio
 
 [MIT License](LICENSE)
 
-The screenshot uses a demo track and artwork drawn by the app's demo mode. The background photo is ["Landscape-mountains-nature-lake"](https://commons.wikimedia.org/wiki/File:Landscape-mountains-nature-lake_(24326735085).jpg) by www.Pixel.la Free Stock Photos, released under CC0 on Wikimedia Commons.
+The screenshot uses a demo track and artwork drawn by the app's demo mode. The background photo is ["Sunset sky water"](https://commons.wikimedia.org/wiki/File:Sunset_sky_water.jpg) (author unknown), released under CC0 on Wikimedia Commons.
