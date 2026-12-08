@@ -29,8 +29,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         nowPlaying.requestPermissionIfNeeded()
 
         // 初回起動時(フォルダ未設定)は設定を開く
-        if settings.folderBookmark == nil {
+        if settings.folderBookmark == nil, DemoMode.photosFolder == nil {
             openSettings()
+        }
+        // デモモードでの撮影用に、指定の秒数後に表示する
+        if let delay = DemoMode.showAfter {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.showScreensaver() }
         }
     }
 

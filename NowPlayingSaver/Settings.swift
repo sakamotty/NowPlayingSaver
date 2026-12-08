@@ -272,6 +272,7 @@ final class SettingsStore: ObservableObject {
     }
 
     func resolveFolderURL() -> URL? {
+        if let demo = DemoMode.photosFolder { return demo }
         guard let data = folderBookmark else { return nil }
         var stale = false
         let url: URL

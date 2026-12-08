@@ -47,3 +47,31 @@ If the `osascript` step asks for permission to control Finder, allow it. `dist/`
 The Download link in the README always points to the latest release, so it doesn't need updating for each release.
 
 To open without the warning, the app would need to be signed with a Developer ID and notarized, which requires the (paid, yearly) Apple Developer Program.
+
+## Updating the screenshot
+
+`docs/screenshot.jpg` is taken in demo mode, so it contains no copyrighted artwork or real track info. Demo mode shows a made-up track with artwork drawn in code (`NowPlayingSaver/DemoMode.swift`) and never talks to Music or Spotify. Launch arguments only apply to that run; saved settings are not changed.
+
+| Argument | Effect |
+|---|---|
+| `-DemoMode YES` | Turn on demo mode |
+| `-DemoPhotos <folder>` | Use this photo folder instead of the saved one |
+| `-DemoShowAfter <seconds>` | Show the slideshow automatically after this many seconds |
+| `-DemoTitle`, `-DemoArtist`, `-DemoAlbum`, `-DemoYear` | Change the demo track info (default: Morning Light / Quiet Harbor / Coastlines / 2024) |
+| `-fillScreen YES`, `-slideInterval 10`, `-slowOnBattery NO` | Override other settings for this run |
+
+1. Put a few photos you're allowed to use (your own, or CC0 / public domain) in a folder
+2. Quit the app, then launch it in demo mode and capture the screen while it's showing. Don't touch the mouse or keyboard until the capture is done
+
+   ```bash
+   open /Applications/NowPlayingSaver.app --args -DemoMode YES -DemoPhotos ~/Pictures/demo -DemoShowAfter 3 -fillScreen YES
+   sleep 8 && screencapture -x -m screenshot.png
+   ```
+
+3. Resize it and save it as `docs/screenshot.jpg`, then update the photo credit at the end of both READMEs
+
+   ```bash
+   sips -Z 1600 -s format jpeg -s formatOptions 85 screenshot.png --out docs/screenshot.jpg
+   ```
+
+4. Quit the app and open it normally to go back to your own settings

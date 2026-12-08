@@ -85,8 +85,15 @@ final class NowPlayingService: NSObject, ObservableObject {
     private var permissionRequested: Set<PlayerSource> = []
     private var fetchScheduled: Set<PlayerSource> = []
 
+    private let isDemo = DemoMode.isEnabled
+
     override init() {
         super.init()
+        if isDemo {
+            // デモモードでは架空の曲を表示し、音楽アプリには一切触れない
+            track = DemoMode.track()
+            return
+        }
         for source in PlayerSource.allCases {
             DistributedNotificationCenter.default().addObserver(
                 forName: source.notificationName, object: nil, queue: .main
@@ -142,7 +149,7 @@ final class NowPlayingService: NSObject, ObservableObject {
     /// オートメーションが未確認なら、表示中でないときにアプリごとに一度だけ許可ダイアログを出す。
     /// (全画面表示中に出すとダイアログが隠れてしまうため、表示中は出さない)
     func requestPermissionIfNeeded() {
-        guard !isActive else { return }
+        guard !isActive, !isDemo else { return }
         for source in PlayerSource.allCases where !permissionRequested.contains(source) && source.isRunning {
             // -1744 = errAEEventWouldRequireUserConsent(まだ許可も拒否もされていない)
             let status = PlayerScript.permissionStatus(for: source, ask: false)
@@ -158,6 +165,7 @@ final class NowPlayingService: NSObject, ObservableObject {
 
     func activate() {
         isActive = true
+        guard !isDemo else { return }
         for source in PlayerSource.allCases {
             fetchExtrasIfNeeded(for: source, force: states[source] == nil)
         }
