@@ -6,6 +6,8 @@
 
 操作がない状態が一定時間続くと全画面で表示し、マウスやキーを操作すると閉じます。ノートパソコンで使うことを考えて、待機中も表示中もできるだけ電力を使わないように作っています。
 
+![山と湖の写真の左下に曲情報ブロックを表示している Now Playing Saver の画面](docs/screenshot.jpg)
+
 ## 主な機能
 
 - **メニューバー常駐**:Dock にアイコンを出しません。メニューから「今すぐ表示」「レイアウトを編集」「操作がないときに自動で表示」(オン/オフ)「設定」「終了」を選べます
@@ -161,3 +163,5 @@ App Sandbox は無効にしています(ミュージック / Spotify への Appl
 ## ライセンス
 
 [MIT License](LICENSE) です。
+
+スクリーンショットの曲情報とジャケットは、アプリのデモモードで表示した架空のものです。背景の写真は、Wikimedia Commons で CC0 として公開されている ["Landscape-mountains-nature-lake"](https://commons.wikimedia.org/wiki/File:Landscape-mountains-nature-lake_(24326735085).jpg)(www.Pixel.la Free Stock Photos)です。
