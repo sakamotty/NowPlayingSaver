@@ -165,3 +165,5 @@ App Sandbox は無効にしています(ミュージック / Spotify への Appl
 [MIT License](LICENSE) です。
 
 スクリーンショットの曲情報とジャケットは、アプリのデモモードで表示した架空のものです。背景の写真は、Wikimedia Commons で CC0 として公開されている ["Sunset sky water"](https://commons.wikimedia.org/wiki/File:Sunset_sky_water.jpg)(撮影者不明)です。
+
+本アプリのご利用は自己責任でお願いします。

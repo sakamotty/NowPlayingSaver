@@ -165,3 +165,5 @@ App Sandbox is off, because the app uses AppleScript and distributed notificatio
 [MIT License](LICENSE)
 
 The screenshot uses a demo track and artwork drawn by the app's demo mode. The background photo is ["Sunset sky water"](https://commons.wikimedia.org/wiki/File:Sunset_sky_water.jpg) (author unknown), released under CC0 on Wikimedia Commons.
+
+Use this app at your own risk.
