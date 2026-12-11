@@ -29,6 +29,8 @@
 
 画面の言語は日本語と英語に対応しています。macOS の言語設定が日本語なら日本語、それ以外なら英語で表示します。
 
+本アプリのご利用は自己責任でお願いします。
+
 ## ダウンロードとインストール
 
 1. [Releases](https://github.com/sakamotty/NowPlayingSaver/releases/latest) から `NowPlayingSaver.dmg` をダウンロードします
@@ -165,5 +167,3 @@ App Sandbox は無効にしています(ミュージック / Spotify への Appl
 [MIT License](LICENSE) です。
 
 スクリーンショットの曲情報とジャケットは、アプリのデモモードで表示した架空のものです。背景の写真は、Wikimedia Commons で CC0 として公開されている ["Sunset sky water"](https://commons.wikimedia.org/wiki/File:Sunset_sky_water.jpg)(撮影者不明)です。
-
-本アプリのご利用は自己責任でお願いします。
