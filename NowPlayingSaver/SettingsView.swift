@@ -121,7 +121,7 @@ private struct GeneralTab: View {
 private struct PhotosTab: View {
     @ObservedObject var settings: SettingsStore
 
-    private let intervals: [Double] = [10, 15, 30, 60, 120, 300, 600]
+    private let intervals: [Double] = [5, 10, 15, 30, 60, 120, 300, 600]
     private let multipliers: [Double] = [2, 3, 5, 10]
 
     var body: some View {
