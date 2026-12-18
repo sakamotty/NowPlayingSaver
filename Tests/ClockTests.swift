@@ -68,6 +68,23 @@ final class ClockLayoutTests: XCTestCase {
             XCTAssertLessThanOrEqual(bounds.maxY, target.maxY + 0.001, text)
         }
     }
+    func testTimeOmitsDayPeriodLikeTheSystemClock() {
+        let zone = TimeZone(identifier: "Asia/Tokyo")!
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let afternoon = calendar.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 15, minute: 5))!
+        func time(_ id: String) -> String {
+            ClockFace.text(afternoon, format: ClockFace.timeFormat, locale: Locale(identifier: id), calendar: calendar, timeZone: zone)
+        }
+        XCTAssertEqual(time("en_US"), "3:05")
+        XCTAssertEqual(time("en_GB"), "15:05")
+        XCTAssertEqual(time("ja_JP"), "15:05")
+        for id in ["en_US", "ko_KR", "zh_Hans_CN", "ar_EG"] {
+            let text = time(id)
+            XCTAssertFalse(text.contains("PM") || text.contains("오후") || text.contains("下午") || text.contains("م"), "\(id): \(text)")
+        }
+    }
+
     func testSofteningRoundsCornersWithoutChangingWeight() {
         let sharp = ClockGlyphs(text: "14:44", softening: 0)
         let soft = ClockGlyphs(text: "14:44")
