@@ -8,8 +8,7 @@ struct ClockGlyphs: Shape {
     let bounds: CGRect
 
     init(text: String) {
-        let base = NSFont.monospacedDigitSystemFont(ofSize: 120, weight: .semibold)
-        let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 120) } ?? base
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 128, weight: .regular)
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
         let path = CGMutablePath()
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
@@ -27,11 +26,13 @@ struct ClockGlyphs: Shape {
             }
         }
         outline = path
-        var ascent: CGFloat = 0
-        var descent: CGFloat = 0
-        let advance = CTLineGetTypographicBounds(line, &ascent, &descent, nil)
-        // インクの輪郭ではなく行のメトリクスで揃え、分が変わっても数字が横に跳ねないようにする。
-        bounds = CGRect(x: 0, y: -descent, width: advance, height: ascent + descent)
+        let advance = CTLineGetTypographicBounds(line, nil, nil, nil)
+        let ink = path.boundingBoxOfPath
+        // 等幅の行幅は保ち、上部・下部の大きな行間だけを取り除く。
+        // AM/PM や代替フォントの字形も実際の輪郭まで含めて欠けを防ぐ。
+        let bottom = min(-2, ink.isNull ? 0 : ink.minY)
+        let top = max(font.capHeight + 2, ink.isNull ? font.capHeight : ink.maxY)
+        bounds = CGRect(x: 0, y: bottom, width: advance, height: top - bottom)
     }
 
     func path(in rect: CGRect) -> Path {
@@ -58,23 +59,31 @@ struct GlassClockText: View {
             } else if #available(macOS 26.0, *) {
                 Color.clear
                     .glassEffect(.clear.tint(.white.opacity(0.18)), in: glyphs)
+                    .overlay { sheen }
                     .overlay { highlights }
             } else {
-                glyphs.fill(.ultraThinMaterial)
-                    .overlay {
-                        glyphs.fill(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.12), .white.opacity(0.3)],
-                                                   startPoint: .topLeading, endPoint: .bottomTrailing))
-                    }
+                glyphs.fill(.thinMaterial)
+                    .environment(\.colorScheme, .light)
+                    .overlay { sheen }
                     .overlay { highlights }
             }
         }
         .frame(width: max(1, glyphs.bounds.width * scale), height: max(1, glyphs.bounds.height * scale))
-        .shadow(color: .black.opacity(0.35), radius: 3 * scale, y: 2 * scale)
+        .shadow(color: .black.opacity(0.16), radius: 1.2 * scale, y: 0.8 * scale)
         .accessibilityHidden(true)
     }
 
+    private var sheen: some View {
+        glyphs.fill(LinearGradient(stops: [
+            .init(color: .white.opacity(0.60), location: 0),
+            .init(color: .white.opacity(0.36), location: 0.45),
+            .init(color: .white.opacity(0.50), location: 1)
+        ], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .blendMode(.plusLighter)
+    }
+
     private var highlights: some View {
-        glyphs.stroke(LinearGradient(colors: [.white.opacity(0.9), .white.opacity(0.15), .white.opacity(0.6)],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: max(0.5, scale))
+        glyphs.stroke(LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.12), .white.opacity(0.55)],
+                                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: max(0.3, 0.45 * scale))
     }
 }
