@@ -7,8 +7,42 @@ struct ClockGlyphs: Shape {
     let outline: CGPath
     let bounds: CGRect
 
-    init(text: String, font: NSFont = .monospacedDigitSystemFont(ofSize: 128, weight: .semibold)) {
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
+    /// 時刻用の字形。OS 標準の時計に合わせ、プロポーショナル数字の Bold を少し詰め、角をわずかに丸める。
+    static let timeFont = NSFont.systemFont(ofSize: 128, weight: .bold)
+    static let timeTracking: CGFloat = -2 / 128
+    static let timeSoftening: CGFloat = 3 / 128
+
+    private static let cache = NSCache<NSString, CGPath>()
+
+    /// - Parameters:
+    ///   - tracking: 字間。フォントサイズに対する比率。
+    ///   - softening: 凸の角を丸める半径。フォントサイズに対する比率。太さは変えない。
+    init(text: String, font: NSFont = ClockGlyphs.timeFont,
+         tracking: CGFloat = ClockGlyphs.timeTracking, softening: CGFloat = ClockGlyphs.timeSoftening) {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(
+            string: text, attributes: [.font: font, .kern: tracking * font.pointSize]))
+        let key = "\(font.fontName)|\(font.pointSize)|\(tracking)|\(softening)|\(text)" as NSString
+        let path: CGPath
+        if let cached = Self.cache.object(forKey: key) {
+            path = cached
+        } else {
+            path = Self.softened(Self.glyphOutline(of: line), radius: softening * font.pointSize)
+            Self.cache.setObject(path, forKey: key)
+        }
+        outline = path
+        let advance = CTLineGetTypographicBounds(line, nil, nil, nil)
+        let ink = path.boundingBoxOfPath
+        // 行幅は保ち、上部・下部の大きな行間だけを取り除く。
+        // AM/PM や代替フォントの字形も実際の輪郭まで含めて欠けを防ぐ。
+        let inset = font.pointSize / 64
+        let bottom = min(-inset, ink.isNull ? 0 : ink.minY)
+        let top = max(font.capHeight + inset, ink.isNull ? font.capHeight : ink.maxY)
+        let left = min(0, ink.isNull ? 0 : ink.minX)
+        let right = max(advance, ink.isNull ? advance : ink.maxX)
+        bounds = CGRect(x: left, y: bottom, width: right - left, height: top - bottom)
+    }
+
+    private static func glyphOutline(of line: CTLine) -> CGPath {
         let path = CGMutablePath()
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
             let attributes = CTRunGetAttributes(run) as NSDictionary
@@ -24,17 +58,18 @@ struct ClockGlyphs: Shape {
                 }
             }
         }
-        outline = path
-        let advance = CTLineGetTypographicBounds(line, nil, nil, nil)
-        let ink = path.boundingBoxOfPath
-        // 等幅の行幅は保ち、上部・下部の大きな行間だけを取り除く。
-        // AM/PM や代替フォントの字形も実際の輪郭まで含めて欠けを防ぐ。
-        let inset = font.pointSize / 64
-        let bottom = min(-inset, ink.isNull ? 0 : ink.minY)
-        let top = max(font.capHeight + inset, ink.isNull ? font.capHeight : ink.maxY)
-        let left = min(0, ink.isNull ? 0 : ink.minX)
-        let right = max(advance, ink.isNull ? advance : ink.maxX)
-        bounds = CGRect(x: left, y: bottom, width: right - left, height: top - bottom)
+        return path
+    }
+
+    /// 輪郭を半径分だけ縮めてから同じだけ広げる（オープニング）。
+    /// 凸の角だけが丸くなり、線の太さと字幅はほぼそのまま保たれる。
+    private static func softened(_ path: CGPath, radius: CGFloat) -> CGPath {
+        guard radius > 0, !path.isEmpty else { return path }
+        let band = path.copy(strokingWithWidth: radius * 2, lineCap: .round, lineJoin: .round, miterLimit: 1)
+        let eroded = path.subtracting(band, using: .winding)
+        guard !eroded.isEmpty else { return path }
+        return eroded.union(eroded.copy(strokingWithWidth: radius * 2, lineCap: .round, lineJoin: .round, miterLimit: 1),
+                            using: .winding)
     }
 
     func path(in rect: CGRect) -> Path {
@@ -60,7 +95,7 @@ struct GlassClockText: View {
                 glyphs.fill(.white)
             } else if #available(macOS 26.0, *) {
                 Color.clear
-                    .glassEffect(.clear.tint(.white.opacity(0.18)), in: glyphs)
+                    .glassEffect(.clear.tint(.white.opacity(0.08)), in: glyphs)
                     .overlay { sheen }
                     .overlay { highlights }
             } else {
@@ -77,9 +112,9 @@ struct GlassClockText: View {
 
     private var sheen: some View {
         glyphs.fill(LinearGradient(stops: [
-            .init(color: .white.opacity(0.60), location: 0),
-            .init(color: .white.opacity(0.36), location: 0.45),
-            .init(color: .white.opacity(0.50), location: 1)
+            .init(color: .white.opacity(0.34), location: 0),
+            .init(color: .white.opacity(0.16), location: 0.45),
+            .init(color: .white.opacity(0.26), location: 1)
         ], startPoint: .topLeading, endPoint: .bottomTrailing))
         .blendMode(.plusLighter)
     }
