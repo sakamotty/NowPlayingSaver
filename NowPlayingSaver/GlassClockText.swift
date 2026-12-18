@@ -8,7 +8,8 @@ struct ClockGlyphs: Shape {
     let bounds: CGRect
 
     init(text: String) {
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 128, weight: .regular)
+        let base = NSFont.monospacedDigitSystemFont(ofSize: 128, weight: .medium)
+        let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: 128) } ?? base
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
         let path = CGMutablePath()
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
