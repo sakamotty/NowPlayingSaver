@@ -67,4 +67,20 @@ final class ClockLayoutTests: XCTestCase {
             XCTAssertLessThanOrEqual(bounds.maxY, target.maxY + 0.001, text)
         }
     }
+    func testDateGlyphsIncludeJapaneseAndOtherFallbackFonts() {
+        let font = NSFont.systemFont(ofSize: 26, weight: .regular)
+        for text in ["12月18日(金)", "Fri, December 18", "الجمعة، ١٨ ديسمبر"] {
+            let glyphs = ClockGlyphs(text: text, font: font)
+            XCTAssertFalse(glyphs.outline.isEmpty, text)
+            let target = CGRect(x: 0, y: 0, width: 300, height: 60)
+            let bounds = glyphs.path(in: target).boundingRect
+            XCTAssertGreaterThan(bounds.width, 0, text)
+            XCTAssertGreaterThan(bounds.height, 0, text)
+            XCTAssertGreaterThanOrEqual(bounds.minX, -0.001, text)
+            XCTAssertGreaterThanOrEqual(bounds.minY, -0.001, text)
+            XCTAssertLessThanOrEqual(bounds.maxX, target.maxX + 0.001, text)
+            XCTAssertLessThanOrEqual(bounds.maxY, target.maxY + 0.001, text)
+        }
+    }
+
 }

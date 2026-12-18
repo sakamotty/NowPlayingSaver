@@ -88,15 +88,15 @@ struct ClockFace: View {
 
     var body: some View {
         let scale = min(width / 720, height / 198)
-        let glyphs = ClockGlyphs(text: formattedTime)
+        let glyphs = ClockGlyphs(text: formatted(.dateTime.hour().minute()))
+        let dateGlyphs = ClockGlyphs(text: formatted(.dateTime.month(.wide).day().weekday(.abbreviated)),
+                                    font: .systemFont(ofSize: 26, weight: .regular))
+        let availableWidth = max(1, width - 24 * scale)
+        let dateScale = min(scale, availableWidth / max(1, dateGlyphs.bounds.width))
         VStack(alignment: alignment.horizontal, spacing: 12 * scale) {
-            Text(date, format: .dateTime.month(.wide).day().weekday(.abbreviated))
-                .font(.system(size: 26 * scale, weight: .regular))
-                .foregroundStyle(.white.opacity(0.94))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .shadow(color: .black.opacity(0.15), radius: scale, y: scale)
-            GlassClockText(glyphs: glyphs, scale: min(scale, max(1, width - 24 * scale) / max(1, glyphs.bounds.width)))
+            GlassClockText(glyphs: dateGlyphs, scale: dateScale)
+                .frame(height: max(31 * scale, dateGlyphs.bounds.height * dateScale))
+            GlassClockText(glyphs: glyphs, scale: min(scale, availableWidth / max(1, glyphs.bounds.width)))
         }
         .padding(.horizontal, 12 * scale)
         .padding(.vertical, 4 * scale)
@@ -105,8 +105,8 @@ struct ClockFace: View {
         .accessibilityLabel(Text(date, format: .dateTime.month(.wide).day().weekday(.wide).hour().minute()))
     }
 
-    private var formattedTime: String {
-        var style = Date.FormatStyle().hour().minute()
+    private func formatted(_ format: Date.FormatStyle) -> String {
+        var style = format
         style.locale = locale
         style.calendar = calendar
         style.timeZone = timeZone
