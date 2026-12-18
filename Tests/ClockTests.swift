@@ -8,7 +8,7 @@ final class ClockLayoutTests: XCTestCase {
         let original = ClockLayout.defaultFrame
         let moved = ClockLayout.moved(original, by: CGSize(width: 144, height: 90), in: CGSize(width: 1440, height: 900))
         XCTAssertEqual(moved.x, 0.35, accuracy: 0.0001)
-        XCTAssertEqual(moved.y, 0.20, accuracy: 0.0001)
+        XCTAssertEqual(moved.y, 0.185, accuracy: 0.0001)
         let smallerScreen = ClockLayout.moved(original, by: CGSize(width: 72, height: 45), in: CGSize(width: 720, height: 450))
         XCTAssertEqual(moved, smallerScreen)
         let edge = ClockLayout.moved(moved, by: CGSize(width: 10000, height: -10000), in: CGSize(width: 720, height: 1280))

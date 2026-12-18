@@ -10,46 +10,19 @@ struct ClockOverlay: View {
     @State private var liveFrame: NormRect?
     @State private var moveStart: NormRect?
     @State private var resizeStart: NormRect?
-    @Environment(\.locale) private var locale
-    @Environment(\.calendar) private var calendar
-    @Environment(\.timeZone) private var timeZone
 
     var body: some View {
         let f = ClockLayout.clamped(liveFrame ?? frame)
         let width = f.w * size.width
         let height = f.h * size.height
-        let scale = min(width / 720, height / 198)
         TimelineView(.everyMinute) { context in
-            let time = formattedTime(context.date)
-            let glyphs = ClockGlyphs(text: time)
-            VStack(alignment: alignment.horizontal, spacing: 12 * scale) {
-                Text(context.date, format: .dateTime.month(.wide).day().weekday(.wide))
-                    .font(.system(size: 26 * scale, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .shadow(color: .black.opacity(0.35), radius: 3 * scale, y: 2 * scale)
-                GlassClockText(glyphs: glyphs, scale: min(scale, max(1, width - 24 * scale) / max(1, glyphs.bounds.width)))
-            }
-            .padding(.horizontal, 12 * scale)
-            .padding(.vertical, 4 * scale)
-            .frame(width: width, height: height, alignment: Alignment(horizontal: alignment.horizontal, vertical: .top))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(context.date, format: .dateTime.month(.wide).day().weekday(.wide).hour().minute()))
+            ClockFace(date: context.date, width: width, height: height, alignment: alignment)
         }
         .overlay { if editing { editChrome } }
         .contentShape(Rectangle())
         .gesture(moveGesture, including: editing ? .all : .none)
         .position(x: (f.x + f.w / 2) * size.width, y: (f.y + f.h / 2) * size.height)
         .allowsHitTesting(editing)
-    }
-
-    private func formattedTime(_ date: Date) -> String {
-        var style = Date.FormatStyle().hour().minute()
-        style.locale = locale
-        style.calendar = calendar
-        style.timeZone = timeZone
-        return date.formatted(style)
     }
 
     private var editChrome: some View {
@@ -100,5 +73,43 @@ struct ClockOverlay: View {
         liveFrame = nil
         moveStart = nil
         resizeStart = nil
+    }
+}
+
+/// 時計の見た目を、レイアウト操作と分ごとの更新から分離する。
+struct ClockFace: View {
+    let date: Date
+    let width: CGFloat
+    let height: CGFloat
+    let alignment: TextAlign
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+    @Environment(\.timeZone) private var timeZone
+
+    var body: some View {
+        let scale = min(width / 720, height / 198)
+        let glyphs = ClockGlyphs(text: formattedTime)
+        VStack(alignment: alignment.horizontal, spacing: 12 * scale) {
+            Text(date, format: .dateTime.month(.wide).day().weekday(.abbreviated))
+                .font(.system(size: 26 * scale, weight: .regular))
+                .foregroundStyle(.white.opacity(0.94))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .shadow(color: .black.opacity(0.15), radius: scale, y: scale)
+            GlassClockText(glyphs: glyphs, scale: min(scale, max(1, width - 24 * scale) / max(1, glyphs.bounds.width)))
+        }
+        .padding(.horizontal, 12 * scale)
+        .padding(.vertical, 4 * scale)
+        .frame(width: width, height: height, alignment: Alignment(horizontal: alignment.horizontal, vertical: .top))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(date, format: .dateTime.month(.wide).day().weekday(.wide).hour().minute()))
+    }
+
+    private var formattedTime: String {
+        var style = Date.FormatStyle().hour().minute()
+        style.locale = locale
+        style.calendar = calendar
+        style.timeZone = timeZone
+        return date.formatted(style)
     }
 }

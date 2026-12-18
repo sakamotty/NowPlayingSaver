@@ -2,7 +2,7 @@ import Foundation
 
 /// 時計の位置と大きさを画面に対する比率で保存する。
 enum ClockLayout {
-    static let defaultFrame = NormRect(x: 0.25, y: 0.10, w: 0.50, h: 0.22)
+    static let defaultFrame = NormRect(x: 0.25, y: 0.085, w: 0.50, h: 0.22)
     static let minWidth = 0.15
     static let minHeight = 0.08
 
