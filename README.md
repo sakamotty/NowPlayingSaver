@@ -13,7 +13,8 @@ When you've been idle for a while it goes full screen, and it closes as soon as 
 - **Lives in the menu bar**: No Dock icon. The menu has Show Now, Edit Layout, Show Automatically When Idle (on/off), Settings and Quit
 - **Automatic display**: Goes full screen after a set time without input (5 minutes by default). You can turn this off and only show it manually
 - **Keyboard shortcut**: Press ⌃⌥⌘S (default) in any app to show it, and press it again to close. You can change the combination in Settings
-- **Photo slideshow**: Shuffles jpg / heic / png files in a folder you choose (including subfolders) and cross-fades between them (choose from 5 seconds to 10 minutes; every 30 seconds by default)
+- **Photo slideshow**: Shuffles jpg / heic / png files in a folder you choose (including subfolders) and cross-fades between them (choose from 5 seconds to 10 minutes; every 5 seconds by default)
+- **Clock**: Optionally shows a large clock with the date at the top center, using the system locale and time format (off by default)
 - **Track info block**: Shows the artwork, title, artist and "Album [Year]" together in one block
   - If a song has no year, the `[]` is left out
   - If a song has no artwork, only the text is shown
@@ -89,7 +90,7 @@ No Accessibility or Input Monitoring permission is needed.
 | Tab | Options |
 |---|---|
 | General | Show automatically when idle, idle time, don't show while an app is preventing sleep (e.g. playing video), Show Now, keyboard shortcut (on/off, combination), launch at login, access to music apps (Music / Spotify) |
-| Photos | Folder, interval, longer interval on battery (multiplier), fill the screen, show on all displays, slow zoom (Ken Burns) |
+| Photos | Folder, interval, longer interval on battery (multiplier), fill the screen, show on all displays, show clock (off by default), slow zoom (Ken Burns) |
 | Track Info | Items (artwork / title / artist / album [year]), artwork size, text size, font (with a preview), text color, bold title, background opacity, horizontal alignment, vertical alignment (top / center / bottom, bottom by default), hide the block while paused, edit layout, reset |
 
 ### Fonts

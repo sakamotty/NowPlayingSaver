@@ -156,6 +156,7 @@ private struct PhotosTab: View {
                 Text("オフのときはメインディスプレイ以外を黒で覆います(省電力)。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Toggle("時計を表示", isOn: $settings.showClock)
                 Toggle("ゆっくりズーム(Ken Burns)", isOn: $settings.kenBurns)
                 Text("常にアニメーションするため電力を多く使います。")
                     .font(.caption)

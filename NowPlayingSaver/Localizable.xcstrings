@@ -860,6 +860,16 @@
         }
       }
     },
+    "時計を表示": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show clock"
+          }
+        }
+      }
+    },
     "曲情報ブロック": {
       "localizations": {
         "en": {

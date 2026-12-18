@@ -165,6 +165,7 @@ final class SettingsStore: ObservableObject {
     @Published var kenBurns: Bool { didSet { defaults.set(kenBurns, forKey: Keys.kenBurns) } }
     @Published var fillScreen: Bool { didSet { defaults.set(fillScreen, forKey: Keys.fillScreen) } }
     @Published var allScreens: Bool { didSet { defaults.set(allScreens, forKey: Keys.allScreens) } }
+    @Published var showClock: Bool { didSet { defaults.set(showClock, forKey: Keys.showClock) } }
     @Published var respectAssertions: Bool { didSet { defaults.set(respectAssertions, forKey: Keys.respectAssertions) } }
     @Published var hideWhenPaused: Bool { didSet { defaults.set(hideWhenPaused, forKey: Keys.hideWhenPaused) } }
     @Published var folderBookmark: Data? { didSet { defaults.set(folderBookmark, forKey: Keys.folderBookmark) } }
@@ -190,6 +191,7 @@ final class SettingsStore: ObservableObject {
         static let kenBurns = "kenBurns"
         static let fillScreen = "fillScreen"
         static let allScreens = "allScreens"
+        static let showClock = "showClock"
         static let respectAssertions = "respectAssertions"
         static let hideWhenPaused = "hideWhenPaused"
         static let folderBookmark = "folderBookmark"
@@ -205,12 +207,13 @@ final class SettingsStore: ObservableObject {
         defaults.register(defaults: [
             Keys.autoShowEnabled: true,
             Keys.idleMinutes: 5.0,
-            Keys.slideInterval: 30.0,
+            Keys.slideInterval: 5.0,
             Keys.slowOnBattery: true,
             Keys.batteryMultiplier: 3.0,
             Keys.kenBurns: false,
             Keys.fillScreen: true,
             Keys.allScreens: false,
+            Keys.showClock: false,
             Keys.respectAssertions: true,
             Keys.hideWhenPaused: true,
             Keys.folderPath: "",
@@ -224,6 +227,7 @@ final class SettingsStore: ObservableObject {
         kenBurns = defaults.bool(forKey: Keys.kenBurns)
         fillScreen = defaults.bool(forKey: Keys.fillScreen)
         allScreens = defaults.bool(forKey: Keys.allScreens)
+        showClock = defaults.bool(forKey: Keys.showClock)
         respectAssertions = defaults.bool(forKey: Keys.respectAssertions)
         hideWhenPaused = defaults.bool(forKey: Keys.hideWhenPaused)
         folderBookmark = defaults.data(forKey: Keys.folderBookmark)
