@@ -7,8 +7,7 @@ struct ClockGlyphs: Shape {
     let outline: CGPath
     let bounds: CGRect
 
-    init(text: String) {
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 128, weight: .medium)
+    init(text: String, font: NSFont = .monospacedDigitSystemFont(ofSize: 128, weight: .semibold)) {
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
         let path = CGMutablePath()
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
@@ -30,9 +29,12 @@ struct ClockGlyphs: Shape {
         let ink = path.boundingBoxOfPath
         // 等幅の行幅は保ち、上部・下部の大きな行間だけを取り除く。
         // AM/PM や代替フォントの字形も実際の輪郭まで含めて欠けを防ぐ。
-        let bottom = min(-2, ink.isNull ? 0 : ink.minY)
-        let top = max(font.capHeight + 2, ink.isNull ? font.capHeight : ink.maxY)
-        bounds = CGRect(x: 0, y: bottom, width: advance, height: top - bottom)
+        let inset = font.pointSize / 64
+        let bottom = min(-inset, ink.isNull ? 0 : ink.minY)
+        let top = max(font.capHeight + inset, ink.isNull ? font.capHeight : ink.maxY)
+        let left = min(0, ink.isNull ? 0 : ink.minX)
+        let right = max(advance, ink.isNull ? advance : ink.maxX)
+        bounds = CGRect(x: left, y: bottom, width: right - left, height: top - bottom)
     }
 
     func path(in rect: CGRect) -> Path {
