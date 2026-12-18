@@ -166,6 +166,7 @@ final class SettingsStore: ObservableObject {
     @Published var fillScreen: Bool { didSet { defaults.set(fillScreen, forKey: Keys.fillScreen) } }
     @Published var allScreens: Bool { didSet { defaults.set(allScreens, forKey: Keys.allScreens) } }
     @Published var showClock: Bool { didSet { defaults.set(showClock, forKey: Keys.showClock) } }
+    @Published var clockAlignment: TextAlign { didSet { defaults.set(clockAlignment.rawValue, forKey: Keys.clockAlignment) } }
     @Published var respectAssertions: Bool { didSet { defaults.set(respectAssertions, forKey: Keys.respectAssertions) } }
     @Published var hideWhenPaused: Bool { didSet { defaults.set(hideWhenPaused, forKey: Keys.hideWhenPaused) } }
     @Published var folderBookmark: Data? { didSet { defaults.set(folderBookmark, forKey: Keys.folderBookmark) } }
@@ -182,6 +183,12 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    @Published var clockFrame: NormRect {
+        didSet {
+            if let data = try? JSONEncoder().encode(clockFrame) { defaults.set(data, forKey: Keys.clockFrame) }
+        }
+    }
+
     private enum Keys {
         static let autoShowEnabled = "autoShowEnabled"
         static let idleMinutes = "idleMinutes"
@@ -192,6 +199,8 @@ final class SettingsStore: ObservableObject {
         static let fillScreen = "fillScreen"
         static let allScreens = "allScreens"
         static let showClock = "showClock"
+        static let clockFrame = "clockFrame"
+        static let clockAlignment = "clockAlignment"
         static let respectAssertions = "respectAssertions"
         static let hideWhenPaused = "hideWhenPaused"
         static let folderBookmark = "folderBookmark"
@@ -228,6 +237,7 @@ final class SettingsStore: ObservableObject {
         fillScreen = defaults.bool(forKey: Keys.fillScreen)
         allScreens = defaults.bool(forKey: Keys.allScreens)
         showClock = defaults.bool(forKey: Keys.showClock)
+        clockAlignment = defaults.string(forKey: Keys.clockAlignment).flatMap(TextAlign.init(rawValue:)) ?? .center
         respectAssertions = defaults.bool(forKey: Keys.respectAssertions)
         hideWhenPaused = defaults.bool(forKey: Keys.hideWhenPaused)
         folderBookmark = defaults.data(forKey: Keys.folderBookmark)
@@ -238,6 +248,13 @@ final class SettingsStore: ObservableObject {
             hotKey = decoded
         } else {
             hotKey = .defaultCombo
+        }
+
+        if let data = defaults.data(forKey: Keys.clockFrame),
+           let decoded = try? JSONDecoder().decode(NormRect.self, from: data) {
+            clockFrame = ClockLayout.clamped(decoded)
+        } else {
+            clockFrame = ClockLayout.defaultFrame
         }
 
         if let data = defaults.data(forKey: Keys.infoBlock),
@@ -251,6 +268,11 @@ final class SettingsStore: ObservableObject {
         } else {
             infoBlock = InfoBlockConfig()
         }
+    }
+
+    func resetClockLayout() {
+        clockFrame = ClockLayout.defaultFrame
+        clockAlignment = .center
     }
 
     func resetInfoBlockLayout() {

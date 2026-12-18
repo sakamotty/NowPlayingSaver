@@ -156,11 +156,23 @@ private struct PhotosTab: View {
                 Text("オフのときはメインディスプレイ以外を黒で覆います(省電力)。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Toggle("時計を表示", isOn: $settings.showClock)
                 Toggle("ゆっくりズーム(Ken Burns)", isOn: $settings.kenBurns)
                 Text("常にアニメーションするため電力を多く使います。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+            Section("時計") {
+                Toggle("時計を表示", isOn: $settings.showClock)
+                Picker("横の揃え", selection: $settings.clockAlignment) {
+                    ForEach(TextAlign.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .disabled(!settings.showClock)
+                HStack {
+                    Button("レイアウトを編集…") { AppActions.shared.startEditing?() }
+                    Button("配置を初期値に戻す") { settings.resetClockLayout() }
+                }
+                .disabled(!settings.showClock)
             }
         }
         .formStyle(.grouped)

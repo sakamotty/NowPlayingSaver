@@ -1,28 +1,104 @@
 import SwiftUI
 
-/// 標準スクリーンセーバーに近い、上部中央の日付と大きな時計。
-/// 表示中だけ分の境界で更新し、秒単位のタイマーやアニメーションは使わない。
+/// 分の境界だけで更新する時計。編集中の操作は完了時だけ保存する。
 struct ClockOverlay: View {
+    @Binding var frame: NormRect
     let size: CGSize
+    let editing: Bool
+    let alignment: TextAlign
 
-    private var scale: CGFloat { min(size.width / 1440, size.height / 900) }
+    @State private var liveFrame: NormRect?
+    @State private var moveStart: NormRect?
+    @State private var resizeStart: NormRect?
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+    @Environment(\.timeZone) private var timeZone
 
     var body: some View {
+        let f = ClockLayout.clamped(liveFrame ?? frame)
+        let width = f.w * size.width
+        let height = f.h * size.height
+        let scale = min(width / 720, height / 198)
         TimelineView(.everyMinute) { context in
-            VStack(spacing: 0) {
+            let time = formattedTime(context.date)
+            let glyphs = ClockGlyphs(text: time)
+            VStack(alignment: alignment.horizontal, spacing: 12 * scale) {
                 Text(context.date, format: .dateTime.month(.wide).day().weekday(.wide))
                     .font(.system(size: 26 * scale, weight: .semibold))
-                Text(context.date, format: .dateTime.hour().minute())
-                    .font(.system(size: 120 * scale, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .shadow(color: .black.opacity(0.35), radius: 3 * scale, y: 2 * scale)
+                GlassClockText(glyphs: glyphs, scale: min(scale, max(1, width - 24 * scale) / max(1, glyphs.bounds.width)))
             }
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.35), radius: 8 * scale, y: 2 * scale)
-            .padding(.horizontal, 24 * scale)
-            .padding(.top, size.height * 0.1)
-            .frame(width: size.width, height: size.height, alignment: .top)
-            .accessibilityElement(children: .combine)
+            .padding(.horizontal, 12 * scale)
+            .padding(.vertical, 4 * scale)
+            .frame(width: width, height: height, alignment: Alignment(horizontal: alignment.horizontal, vertical: .top))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(context.date, format: .dateTime.month(.wide).day().weekday(.wide).hour().minute()))
         }
-        .allowsHitTesting(false)
+        .overlay { if editing { editChrome } }
+        .contentShape(Rectangle())
+        .gesture(moveGesture, including: editing ? .all : .none)
+        .position(x: (f.x + f.w / 2) * size.width, y: (f.y + f.h / 2) * size.height)
+        .allowsHitTesting(editing)
+    }
+
+    private func formattedTime(_ date: Date) -> String {
+        var style = Date.FormatStyle().hour().minute()
+        style.locale = locale
+        style.calendar = calendar
+        style.timeZone = timeZone
+        return date.formatted(style)
+    }
+
+    private var editChrome: some View {
+        ZStack(alignment: .bottomTrailing) {
+            RoundedRectangle(cornerRadius: 6)
+                .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                .foregroundStyle(.white.opacity(0.9))
+            Text("時計")
+                .font(.caption.bold())
+                .foregroundStyle(.white)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Color.accentColor.opacity(0.85), in: RoundedRectangle(cornerRadius: 4))
+                .padding(4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .offset(y: -24)
+            RoundedRectangle(cornerRadius: 3)
+                .fill(.white)
+                .frame(width: 16, height: 16)
+                .overlay(RoundedRectangle(cornerRadius: 3).stroke(.black.opacity(0.4)))
+                .offset(x: 6, y: 6)
+                .gesture(resizeGesture)
+        }
+    }
+
+    private var moveGesture: some Gesture {
+        DragGesture(minimumDistance: 1, coordinateSpace: .named("overlay"))
+            .onChanged { value in
+                let start = moveStart ?? frame
+                moveStart = start
+                liveFrame = ClockLayout.moved(start, by: value.translation, in: size)
+            }
+            .onEnded { _ in commit() }
+    }
+
+    private var resizeGesture: some Gesture {
+        DragGesture(minimumDistance: 1, coordinateSpace: .named("overlay"))
+            .onChanged { value in
+                let start = resizeStart ?? frame
+                resizeStart = start
+                liveFrame = ClockLayout.resized(start, by: value.translation, in: size)
+            }
+            .onEnded { _ in commit() }
+    }
+
+    private func commit() {
+        if let liveFrame { frame = liveFrame }
+        liveFrame = nil
+        moveStart = nil
+        resizeStart = nil
     }
 }
