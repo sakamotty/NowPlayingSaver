@@ -14,7 +14,7 @@ When you've been idle for a while it goes full screen, and it closes as soon as 
 - **Automatic display**: Goes full screen after a set time without input (5 minutes by default). You can turn this off and only show it manually
 - **Keyboard shortcut**: Press ⌃⌥⌘S (default) in any app to show it, and press it again to close. You can change the combination in Settings
 - **Photo slideshow**: Shuffles jpg / heic / png files in a folder you choose (including subfolders) and cross-fades between them (choose from 5 seconds to 10 minutes; every 5 seconds by default)
-- **Clock**: Optionally shows a large clock with the date at the top center, using the system locale and time format (off by default)
+- **Clock**: Optionally shows glass-style clock digits with the date (off by default). Drag the clock in Edit Layout to move it, or drag its bottom-right corner to resize it. Choose left, center or right alignment within the clock block in Photos settings. The layout is saved relative to the screen size; Reset layout in Photos restores the top-center position. Uses the system locale and time format. macOS 26 and later use Liquid Glass, and earlier versions use a translucent material
 - **Track info block**: Shows the artwork, title, artist and "Album [Year]" together in one block
   - If a song has no year, the `[]` is left out
   - If a song has no artwork, only the text is shown

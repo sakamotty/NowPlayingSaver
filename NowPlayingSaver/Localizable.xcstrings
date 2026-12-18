@@ -860,6 +860,16 @@
         }
       }
     },
+    "時計": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clock"
+          }
+        }
+      }
+    },
     "時計を表示": {
       "localizations": {
         "en": {

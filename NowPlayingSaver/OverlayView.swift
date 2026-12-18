@@ -17,10 +17,10 @@ struct OverlayView: View {
                     kenBurns: settings.kenBurns,
                     showPlaceholder: editState.isEditing && settings.folderBookmark == nil
                 )
-                if settings.showClock {
-                    ClockOverlay(size: geo.size)
-                }
                 BlocksLayer(settings: settings, nowPlaying: nowPlaying, size: geo.size, editing: editState.isEditing)
+                if settings.showClock {
+                    ClockOverlay(frame: $settings.clockFrame, size: geo.size, editing: editState.isEditing, alignment: settings.clockAlignment)
+                }
                 if editState.isEditing {
                     EditToolbar()
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
