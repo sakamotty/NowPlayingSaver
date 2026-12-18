@@ -53,7 +53,8 @@ final class ClockLayoutTests: XCTestCase {
 
     func testInvalidPlacementAndLocalizedGlyphsFitSafely() {
         XCTAssertEqual(ClockLayout.clamped(NormRect(x: .nan, y: 0, w: 1, h: 1)), ClockLayout.defaultFrame)
-        XCTAssertEqual(ClockGlyphs(text: "11:11").bounds.width, ClockGlyphs(text: "00:00").bounds.width, accuracy: 0.001)
+        // OS 標準の時計と同じくプロポーショナル数字なので、「1」の多い時刻は幅が狭くなる。
+        XCTAssertLessThan(ClockGlyphs(text: "11:11").bounds.width, ClockGlyphs(text: "00:00").bounds.width)
         for text in ["11:54", "11:54 AM", "٢٣:٥٩", "23.59"] {
             let glyphs = ClockGlyphs(text: text)
             XCTAssertFalse(glyphs.outline.isEmpty, text)
@@ -67,10 +68,25 @@ final class ClockLayoutTests: XCTestCase {
             XCTAssertLessThanOrEqual(bounds.maxY, target.maxY + 0.001, text)
         }
     }
+    func testSofteningRoundsCornersWithoutChangingWeight() {
+        let sharp = ClockGlyphs(text: "14:44", softening: 0)
+        let soft = ClockGlyphs(text: "14:44")
+        // 角を丸めても外形はほぼ変わらない（太さを保つ）。
+        XCTAssertEqual(soft.outline.boundingBoxOfPath.width, sharp.outline.boundingBoxOfPath.width, accuracy: 1)
+        XCTAssertEqual(soft.outline.boundingBoxOfPath.height, sharp.outline.boundingBoxOfPath.height, accuracy: 1)
+        // 長方形の字形「I」の左下の角は、角を丸めると塗られなくなる。
+        let sharpI = ClockGlyphs(text: "I", softening: 0).outline
+        let softI = ClockGlyphs(text: "I").outline
+        let corner = sharpI.boundingBoxOfPath.origin
+        let probe = CGPoint(x: corner.x + 0.3, y: corner.y + 0.3)
+        XCTAssertTrue(sharpI.contains(probe))
+        XCTAssertFalse(softI.contains(probe))
+    }
+
     func testDateGlyphsIncludeJapaneseAndOtherFallbackFonts() {
         let font = NSFont.systemFont(ofSize: 26, weight: .regular)
         for text in ["12月18日(金)", "Fri, December 18", "الجمعة، ١٨ ديسمبر"] {
-            let glyphs = ClockGlyphs(text: text, font: font)
+            let glyphs = ClockGlyphs(text: text, font: font, tracking: 0, softening: 0)
             XCTAssertFalse(glyphs.outline.isEmpty, text)
             let target = CGRect(x: 0, y: 0, width: 300, height: 60)
             let bounds = glyphs.path(in: target).boundingRect

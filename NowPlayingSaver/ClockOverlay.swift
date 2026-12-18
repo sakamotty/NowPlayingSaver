@@ -90,7 +90,8 @@ struct ClockFace: View {
         let scale = min(width / 720, height / 198)
         let glyphs = ClockGlyphs(text: formatted(.dateTime.hour().minute()))
         let dateGlyphs = ClockGlyphs(text: formatted(.dateTime.month(.wide).day().weekday(.abbreviated)),
-                                    font: .systemFont(ofSize: 26, weight: .regular))
+                                    font: .systemFont(ofSize: 26, weight: .regular),
+                                    tracking: 0, softening: 0)
         let availableWidth = max(1, width - 24 * scale)
         let dateScale = min(scale, availableWidth / max(1, dateGlyphs.bounds.width))
         VStack(alignment: alignment.horizontal, spacing: 12 * scale) {
