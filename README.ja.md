@@ -59,6 +59,12 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Now
 
 Xcode で `NowPlayingSaver.xcodeproj` を開いてビルド・実行することもできます。
 
+回帰テストは次のコマンドで実行できます。アプリや Music / Spotify を起動せず、隔離した設定と一時画像、模擬通知を使って検証します。
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
+```
+
 ビルドしたアプリは `/Applications` にコピーして使います。
 
 ```bash
@@ -126,10 +132,12 @@ ditto build/Release/NowPlayingSaver.app /Applications/NowPlayingSaver.app
 ```
 NowPlayingSaver/
 ├── App.swift                エントリーポイント
+├── AppActions.swift         設定・編集画面からアプリを操作する窓口
 ├── HotKey.swift             キーボードショートカットの登録と重なりの確認
 ├── AppDelegate.swift        メニューバーとメニュー、設定ウィンドウ
 ├── IdleMonitor.swift        操作がない時間の判定
 ├── OverlayController.swift  全画面ウィンドウの表示と、操作で閉じる処理
+├── WakeInputState.swift      暗転復帰後の入力を無視する時間の管理
 ├── OverlayView.swift        スライドショー、曲情報ブロック、レイアウト編集
 ├── Photos.swift             画像の縮小読み込み、シャッフル、電源の状態
 ├── NowPlaying.swift         分散通知の受け取りと AppleScript

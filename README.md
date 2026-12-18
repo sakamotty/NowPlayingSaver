@@ -59,6 +59,12 @@ If `xcode-select` already points to Xcode, you can leave out `DEVELOPER_DIR=…`
 
 You can also open `NowPlayingSaver.xcodeproj` in Xcode and build and run it there.
 
+Run regression tests with the command below. They use isolated settings, temporary images and simulated notifications without launching the app, Music or Spotify.
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
+```
+
 Copy the built app to `/Applications` to use it:
 
 ```bash
@@ -126,10 +132,12 @@ See [RELEASING.md](RELEASING.md).
 ```
 NowPlayingSaver/
 ├── App.swift                Entry point
+├── AppActions.swift         Actions called by Settings and layout editing views
 ├── HotKey.swift             Keyboard shortcut registration and conflict checks
 ├── AppDelegate.swift        Menu bar item, menu and Settings window
 ├── IdleMonitor.swift        Idle time detection
 ├── OverlayController.swift  Full-screen windows and closing on input
+├── WakeInputState.swift      Input grace period after waking a dimmed display
 ├── OverlayView.swift        Slideshow, track info block and layout editing
 ├── Photos.swift             Downscaled image loading, shuffling and power state
 ├── NowPlaying.swift         Distributed notifications and AppleScript

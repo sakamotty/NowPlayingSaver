@@ -155,7 +155,7 @@ struct InfoBlockConfig: Codable, Equatable {
 final class SettingsStore: ObservableObject {
     static let shared = SettingsStore()
 
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
 
     @Published var autoShowEnabled: Bool { didSet { defaults.set(autoShowEnabled, forKey: Keys.autoShowEnabled) } }
     @Published var idleMinutes: Double { didSet { defaults.set(idleMinutes, forKey: Keys.idleMinutes) } }
@@ -200,7 +200,8 @@ final class SettingsStore: ObservableObject {
         static let legacyBlocks = "blocks"
     }
 
-    private init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         defaults.register(defaults: [
             Keys.autoShowEnabled: true,
             Keys.idleMinutes: 5.0,

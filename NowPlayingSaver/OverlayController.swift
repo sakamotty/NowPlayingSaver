@@ -41,11 +41,10 @@ final class OverlayController {
 
     private let settings: SettingsStore
     private let nowPlaying: NowPlayingService
-    private let library = PhotoLibrary()
+    private let photos: SlideshowSession
     private let editState = EditState()
 
     private var windows: [NSWindow] = []
-    private var slideshows: [SlideshowModel] = []
     private var localMonitor: Any?
     private var globalMonitor: Any?
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
@@ -56,43 +55,33 @@ final class OverlayController {
     private var ignoringHeldModifiers = false
     private var modifiersReleasedAt = Date.distantPast
     private var previousApp: NSRunningApplication?
-    private var cancellables: Set<AnyCancellable> = []
+    private var generation = 0
 
     // ディスプレイがうっすら暗くなったあとの操作は「明るくするだけ」にして、表示を続ける
-    /// この時刻までの操作は、画面を明るくした操作の続きとして無視する
-    private var wakeGraceUntil = Date.distantPast
-    /// 最後に操作があった時刻
-    private var lastInputAt = Date()
+    private var wakeInput = WakeInputState(lastInputAt: Date())
     /// HID の確認で最後に数えた操作の時刻
     private var lastCheckedInputAt = Date()
-    /// 操作が無いままこの秒数がたつと、ディスプレイが暗くなっている可能性がある
-    private var dimThreshold: TimeInterval = .infinity
 
     private static let gracePeriod: TimeInterval = 0.8
     private static let mouseTravelThreshold: CGFloat = 12
-    private static let wakeGrace: TimeInterval = 1.5
 
     init(settings: SettingsStore, nowPlaying: NowPlayingService) {
         self.settings = settings
         self.nowPlaying = nowPlaying
-        settings.$folderBookmark
-            .dropFirst()
-            .sink { [weak self] _ in MainActor.assumeIsolated { self?.library.invalidate() } }
-            .store(in: &cancellables)
+        photos = SlideshowSession(settings: settings)
     }
 
     func show(_ newMode: Mode, ignoringHeldModifiers: Bool = false) {
         guard mode == nil, let primary = NSScreen.screens.first else { return }
+        generation += 1
         mode = newMode
         editState.isEditing = newMode == .editing
         shownAt = Date()
         mouseTravel = 0
         self.ignoringHeldModifiers = ignoringHeldModifiers
         modifiersReleasedAt = .distantPast
-        wakeGraceUntil = .distantPast
-        lastInputAt = Date().addingTimeInterval(-IdleMonitor.secondsSinceLastInput())
+        wakeInput = WakeInputState(lastInputAt: Date().addingTimeInterval(-IdleMonitor.secondsSinceLastInput()))
         lastCheckedInputAt = Date()
-        dimThreshold = .infinity
         if newMode == .screensaver { updateDimThreshold() }
 
         let front = NSWorkspace.shared.frontmostApplication
@@ -100,10 +89,7 @@ final class OverlayController {
 
         buildWindows(primary: primary, mode: newMode)
 
-        library.begin(folder: settings.resolveFolderURL()) { [weak self] in
-            guard let self, self.mode != nil else { return }
-            self.slideshows.forEach { $0.start() }
-        }
+        photos.begin()
         nowPlaying.activate()
         installMonitors()
         observeSystem()
@@ -125,19 +111,18 @@ final class OverlayController {
 
     func dismiss() {
         guard let oldMode = mode else { return }
+        generation += 1
         mode = nil
         editState.isEditing = false
 
         removeMonitors()
-        slideshows.forEach { $0.stop() }
-        slideshows.removeAll()
+        photos.end()
         for window in windows {
             window.orderOut(nil)
             window.contentView = nil
             window.close()
         }
         windows.removeAll()
-        library.end()
         nowPlaying.deactivate()
 
         if oldMode == .screensaver {
@@ -154,12 +139,9 @@ final class OverlayController {
             let window = makeWindow(for: screen, mode: mode)
             if isPrimary || settings.allScreens {
                 let scale = screen.backingScaleFactor
-                let model = SlideshowModel(
-                    pixelSize: CGSize(width: screen.frame.width * scale, height: screen.frame.height * scale),
-                    library: library,
-                    settings: settings
+                let model = photos.makeSlideshow(
+                    pixelSize: CGSize(width: screen.frame.width * scale, height: screen.frame.height * scale)
                 )
-                slideshows.append(model)
                 let view = OverlayView(slideshow: model, settings: settings, nowPlaying: nowPlaying, editState: editState)
                 window.contentView = NSHostingView(rootView: view)
             }
@@ -170,8 +152,7 @@ final class OverlayController {
     /// ディスプレイの構成が変わったとき(つなぎ直し、スリープからの復帰など)、閉じずに作り直す
     private func rebuildWindows() {
         guard let mode, let primary = NSScreen.screens.first else { return }
-        slideshows.forEach { $0.stop() }
-        slideshows.removeAll()
+        photos.removeSlideshows()
         for window in windows {
             window.orderOut(nil)
             window.contentView = nil
@@ -179,7 +160,6 @@ final class OverlayController {
         }
         windows.removeAll()
         buildWindows(primary: primary, mode: mode)
-        slideshows.forEach { $0.start() }
         for window in windows { window.orderFrontRegardless() }
         windows.first?.makeKey()
     }
@@ -245,18 +225,12 @@ final class OverlayController {
         observers.removeAll()
     }
 
-    /// 画面がうっすら暗くなっているときの操作なら true。この操作では閉じない
-    private func isWakeInput(at time: Date) -> Bool {
-        if time <= wakeGraceUntil { return true }
-        return time.timeIntervalSince(lastInputAt) >= dimThreshold
-    }
-
     /// 画面を明るくした操作として扱う。続く操作はしばらく無視し、スライドショーを続ける
-    private func wake(at time: Date) {
-        wakeGraceUntil = max(wakeGraceUntil, time.addingTimeInterval(Self.wakeGrace))
-        lastInputAt = max(lastInputAt, time)
+    private func consumeWakeInput(at time: Date) -> Bool {
+        guard wakeInput.consumeIfNeeded(at: time) else { return false }
         mouseTravel = 0
         NSCursor.setHiddenUntilMouseMoves(true)
+        return true
     }
 
     /// - Returns: イベントを消費したら true
@@ -275,11 +249,8 @@ final class OverlayController {
                 if !event.hasModifiers { markModifiersReleased() }
                 return true
             }
-            if isWakeInput(at: now) {
-                wake(at: now)
-                return true
-            }
-            lastInputAt = now
+            if consumeWakeInput(at: now) { return true }
+            wakeInput.lastInputAt = now
             switch event.type {
             case .mouseMoved, .leftMouseDragged, .rightMouseDragged:
                 guard elapsed > Self.gracePeriod else { return true }
@@ -313,10 +284,7 @@ final class OverlayController {
         let floor = shownAt.addingTimeInterval(Self.gracePeriod)
         guard latest > floor, latest > lastCheckedInputAt.addingTimeInterval(0.05) else { return }
         lastCheckedInputAt = latest
-        if isWakeInput(at: latest) {
-            wake(at: latest)
-            return
-        }
+        if consumeWakeInput(at: latest) { return }
         dismiss()
     }
 
@@ -328,13 +296,15 @@ final class OverlayController {
     /// ディスプレイのスリープ設定から、画面が暗くなり始めるおおよその時間を求める。
     /// macOS はスリープの少し前に画面を暗くするので、スリープの 1 分前からを「暗いかもしれない」とみなす
     private func updateDimThreshold() {
+        let gen = generation
         Task {
             let minutes = await Task.detached(priority: .utility) { DisplaySleepSetting.minutes() }.value
+            guard mode == .screensaver, gen == generation else { return }
             guard let minutes, minutes > 0 else {
-                dimThreshold = .infinity
+                wakeInput.dimThreshold = .infinity
                 return
             }
-            dimThreshold = max(30, minutes * 60 - 60)
+            wakeInput.dimThreshold = max(30, minutes * 60 - 60)
         }
     }
 
@@ -363,10 +333,11 @@ final class OverlayController {
         // ほかのアプリが前面に来たら閉じる(画面を明るくした直後のものは除く)
         observe(.default, NSApplication.didResignActiveNotification) { controller in
             guard Date().timeIntervalSince(controller.shownAt) > Self.gracePeriod else { return }
+            let gen = controller.generation
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak controller] in
                 MainActor.assumeIsolated {
-                    guard let controller, controller.mode == .screensaver,
-                          Date() > controller.wakeGraceUntil, !NSApp.isActive else { return }
+                    guard let controller, controller.mode == .screensaver, controller.generation == gen,
+                          Date() > controller.wakeInput.graceUntil, !NSApp.isActive else { return }
                     controller.dismiss()
                 }
             }

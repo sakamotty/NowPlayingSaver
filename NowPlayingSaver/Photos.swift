@@ -2,6 +2,7 @@ import AppKit
 import ImageIO
 import IOKit.ps
 import SwiftUI
+import Combine
 
 enum PowerSource {
     static func isOnBattery() -> Bool {
@@ -41,6 +42,11 @@ enum ImageLoader {
     }
 
     static func image(from data: Data, maxPixel: Int) -> NSImage? {
+        guard let cg = cgImage(from: data, maxPixel: maxPixel) else { return nil }
+        return NSImage(cgImage: cg, size: .zero)
+    }
+
+    static func cgImage(from data: Data, maxPixel: Int) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -48,8 +54,7 @@ enum ImageLoader {
             kCGImageSourceShouldCacheImmediately: true,
             kCGImageSourceThumbnailMaxPixelSize: maxPixel,
         ]
-        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-        return NSImage(cgImage: cg, size: .zero)
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }
 
@@ -64,9 +69,10 @@ final class PhotoLibrary {
     private var cacheDate: Date?
     private var scopedURL: URL?
     private var generation = 0
+    private var scanTask: Task<[URL], Never>?
 
     func begin(folder: URL?, completion: @escaping @MainActor () -> Void) {
-        generation += 1
+        end()
         guard let folder else {
             files = []
             completion()
@@ -80,9 +86,12 @@ final class PhotoLibrary {
             return
         }
         let gen = generation
+        let scan = Task.detached(priority: .utility) { Self.enumerate(folder) }
+        scanTask = scan
         Task {
-            let list = await Task.detached(priority: .utility) { Self.enumerate(folder) }.value
+            let list = await scan.value
             guard gen == self.generation else { return }
+            self.scanTask = nil
             self.files = list.shuffled()
             self.index = 0
             self.cachedFolder = folder
@@ -93,11 +102,14 @@ final class PhotoLibrary {
 
     func end() {
         generation += 1
+        scanTask?.cancel()
+        scanTask = nil
         scopedURL?.stopAccessingSecurityScopedResource()
         scopedURL = nil
     }
 
     func invalidate() {
+        end()
         cachedFolder = nil
         files = []
     }
@@ -119,10 +131,81 @@ final class PhotoLibrary {
             options: [.skipsHiddenFiles, .skipsPackageDescendants]
         ) else { return [] }
         var result: [URL] = []
-        for case let url as URL in enumerator where extensions.contains(url.pathExtension.lowercased()) {
+        for case let url as URL in enumerator {
+            if Task.isCancelled { return [] }
+            guard extensions.contains(url.pathExtension.lowercased()) else { continue }
             result.append(url)
         }
         return result
+    }
+}
+
+/// 表示セッション中のフォルダ変更も扱う。設定の保存後に URL を解決し、
+/// stale なブックマークの更新では同じフォルダを読み直さない。
+@MainActor
+final class SlideshowSession {
+    private let settings: SettingsStore
+    private let library = PhotoLibrary()
+    private var models: [SlideshowModel] = []
+    private var folder: URL?
+    private var active = false
+    private var loading = false
+    private var generation = 0
+    private var cancellable: AnyCancellable?
+
+    init(settings: SettingsStore) {
+        self.settings = settings
+        cancellable = settings.$folderBookmark.dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated { self?.folderChanged() }
+            }
+    }
+
+    func makeSlideshow(pixelSize: CGSize) -> SlideshowModel {
+        let model = SlideshowModel(pixelSize: pixelSize, library: library, settings: settings)
+        models.append(model)
+        if active && !loading { model.start() }
+        return model
+    }
+
+    func begin() {
+        active = true
+        load(settings.resolveFolderURL())
+    }
+
+    func end() {
+        active = false
+        generation += 1
+        removeSlideshows()
+        library.end()
+        folder = nil
+        loading = false
+    }
+
+    func removeSlideshows() {
+        models.forEach { $0.stop() }
+        models.removeAll()
+    }
+
+    private func folderChanged() {
+        guard active else { library.invalidate(); return }
+        let resolved = settings.resolveFolderURL()
+        guard resolved != folder else { return }
+        load(resolved)
+    }
+
+    private func load(_ url: URL?) {
+        generation += 1
+        let gen = generation
+        folder = url
+        loading = true
+        models.forEach { $0.pauseForReload() }
+        library.begin(folder: url) { [weak self] in
+            guard let self, self.active, self.generation == gen else { return }
+            self.loading = false
+            self.models.forEach { $0.start() }
+        }
     }
 }
 
@@ -163,19 +246,27 @@ final class SlideshowModel: ObservableObject {
         guard !running else { return }
         running = true
         generation += 1
-        advance(animated: false)
+        advance(animated: current != nil)
     }
 
     func stop() {
+        pauseForReload()
+        current = nil
+    }
+
+    func pauseForReload() {
         running = false
         generation += 1
         timer?.invalidate()
         timer = nil
-        current = nil
     }
 
     private func advance(animated: Bool, attempts: Int = 0) {
-        guard running, let url = library.next() else { return }
+        guard running else { return }
+        guard let url = library.next() else {
+            current = nil
+            return
+        }
         let gen = generation
         let size = pixelSize
         let fill = settings.fillScreen
