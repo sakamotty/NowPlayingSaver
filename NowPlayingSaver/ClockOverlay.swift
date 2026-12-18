@@ -88,7 +88,7 @@ struct ClockFace: View {
 
     var body: some View {
         let scale = min(width / 720, height / 198)
-        let glyphs = ClockGlyphs(text: formatted(.dateTime.hour().minute()))
+        let glyphs = ClockGlyphs(text: formatted(Self.timeFormat))
         let dateGlyphs = ClockGlyphs(text: formatted(.dateTime.month(.wide).day().weekday(.abbreviated)),
                                     font: .systemFont(ofSize: 26, weight: .regular),
                                     tracking: 0, softening: 0)
@@ -106,7 +106,15 @@ struct ClockFace: View {
         .accessibilityLabel(Text(date, format: .dateTime.month(.wide).day().weekday(.wide).hour().minute()))
     }
 
+    /// macOS 標準のロック画面の時計と同じく、12 時間表示でも AM/PM は出さず数字だけにする。
+    /// 読み上げ用のラベルには AM/PM を残す。
+    static let timeFormat = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()
+
     private func formatted(_ format: Date.FormatStyle) -> String {
+        Self.text(date, format: format, locale: locale, calendar: calendar, timeZone: timeZone)
+    }
+
+    static func text(_ date: Date, format: Date.FormatStyle, locale: Locale, calendar: Calendar, timeZone: TimeZone) -> String {
         var style = format
         style.locale = locale
         style.calendar = calendar
