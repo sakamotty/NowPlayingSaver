@@ -1,6 +1,8 @@
 # Build output
 build/
 DerivedData/
+.build/
+.swiftpm/
 
 # Xcode user state
 xcuserdata/
