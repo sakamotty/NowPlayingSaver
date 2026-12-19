@@ -4,12 +4,13 @@ The dmg isn't kept in the repository. It's attached to GitHub Releases instead (
 
 1. Bump the version: edit `MARKETING_VERSION` (the version shown, e.g. 1.1) and `CURRENT_PROJECT_VERSION` (the build number) in `NowPlayingSaver.xcodeproj`, then commit
 2. Build the Release configuration (see Building from source in [README.md](README.md))
-3. Make the dmg with the commands below. When opened, it shows the app next to a shortcut to the Applications folder, for drag-and-drop install
+3. Make the dmg with the commands below. When opened, it shows the app next to a shortcut to the Applications folder, for drag-and-drop install, with the LICENSE file below them
 
 ```bash
 STAGE=$(mktemp -d)
 ditto build/Release/NowPlayingSaver.app "$STAGE/src/NowPlayingSaver.app"
 ln -s /Applications "$STAGE/src/Applications"
+cp LICENSE "$STAGE/src/LICENSE"
 hdiutil create -srcfolder "$STAGE/src" -volname "Now Playing Saver" -fs HFS+ -format UDRW -ov "$STAGE/rw.dmg"
 hdiutil attach -readwrite -noverify -noautoopen "$STAGE/rw.dmg"
 osascript <<'EOF'
@@ -19,12 +20,13 @@ tell application "Finder"
         set current view of container window to icon view
         set toolbar visible of container window to false
         set statusbar visible of container window to false
-        set the bounds of container window to {200, 120, 740, 480}
+        set the bounds of container window to {200, 120, 740, 640}
         set opts to the icon view options of container window
         set arrangement of opts to not arranged
         set icon size of opts to 128
         set position of item "NowPlayingSaver.app" of container window to {140, 160}
         set position of item "Applications" of container window to {400, 160}
+        set position of item "LICENSE" of container window to {270, 310}
         update without registering applications
         delay 1
         close
