@@ -58,7 +58,9 @@ struct ClockGlyphs: Shape {
                 }
             }
         }
-        return path
+        // SF Pro の 2・6・9 などは輪郭が内側で自分自身と重なる。
+        // 重なりを外形にまとめないと、角の丸めや縁取りが見えないはずの内側の線にもかかる。
+        return path.normalized(using: .winding)
     }
 
     /// 輪郭を半径分だけ縮めてから同じだけ広げる（オープニング）。
