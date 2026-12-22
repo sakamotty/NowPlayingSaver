@@ -100,6 +100,36 @@ final class ClockLayoutTests: XCTestCase {
         XCTAssertFalse(softI.contains(probe))
     }
 
+    func testSofteningOnlyTrimsCornersOfEveryDigit() {
+        // 輪郭が自己交差する 2・6・9 でも、線の途中が欠けたり内側に穴が開いたりしない。
+        let expectedContours = [2, 1, 1, 1, 2, 1, 2, 1, 3, 2]
+        for digit in 0...9 {
+            let sharp = ClockGlyphs(text: "\(digit)", softening: 0).outline
+            let soft = ClockGlyphs(text: "\(digit)").outline
+            for path in [sharp, soft] {
+                var contours = 0
+                path.applyWithBlock { if $0.pointee.type == .moveToPoint { contours += 1 } }
+                XCTAssertEqual(contours, expectedContours[digit], "\(digit)")
+            }
+            // 角の丸めで削れるのは縁から半径未満の範囲だけ。それより内側は必ず残る。
+            let radius = ClockGlyphs.timeSoftening * ClockGlyphs.timeFont.pointSize
+            let shape = sharp.normalized(using: .winding)
+            let edge = shape.copy(strokingWithWidth: radius * 2.1, lineCap: .round, lineJoin: .round, miterLimit: 1)
+            let box = shape.boundingBoxOfPath
+            var core = 0, lost = 0
+            for x in stride(from: box.minX, to: box.maxX, by: 0.5) {
+                for y in stride(from: box.minY, to: box.maxY, by: 0.5) {
+                    let point = CGPoint(x: x, y: y)
+                    guard shape.contains(point), !edge.contains(point) else { continue }
+                    core += 1
+                    if !soft.contains(point) { lost += 1 }
+                }
+            }
+            XCTAssertGreaterThan(core, 0, "\(digit)")
+            XCTAssertEqual(lost, 0, "\(digit)")
+        }
+    }
+
     func testDateGlyphsIncludeJapaneseAndOtherFallbackFonts() {
         let font = NSFont.systemFont(ofSize: 26, weight: .regular)
         for text in ["12月18日(金)", "Fri, December 18", "الجمعة، ١٨ ديسمبر"] {
