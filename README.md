@@ -10,7 +10,7 @@ When you've been idle for a while it goes full screen, and it closes as soon as 
 
 ## Features
 
-- **Lives in the menu bar**: No Dock icon. The menu has Show Now, Edit Layout, Show Automatically When Idle (on/off), Settings and Quit
+- **Lives in the menu bar**: No Dock icon. The menu has Show Now, Edit Layout, Show Automatically When Idle (on/off), Settings, ❤️ Support Development and Quit
 - **Automatic display**: Goes full screen after a set time without input (5 minutes by default). You can turn this off and only show it manually
 - **Keyboard shortcut**: Press ⌃⌥⌘S (default) in any app to show it, and press it again to close. You can change the combination in Settings
 - **Photo slideshow**: Shuffles jpg / heic / png files in a folder you choose (including subfolders) and cross-fades between them (choose from 5 seconds to 10 minutes; every 5 seconds by default)

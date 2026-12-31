@@ -1030,6 +1030,16 @@
         }
       }
     },
+    "❤️ 開発を応援する": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "❤️ Support Development"
+          }
+        }
+      }
+    },
     "設定…": {
       "localizations": {
         "en": {

@@ -56,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         autoShowItem = auto
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "設定…"), #selector(openSettingsAction), ","))
+        menu.addItem(item(String(localized: "❤️ 開発を応援する"), #selector(sponsorAction), ""))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: "終了"), #selector(quitAction), "q"))
         menu.delegate = self
@@ -71,6 +72,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showNowAction() { showScreensaver() }
     @objc private func editLayoutAction() { startEditing() }
     @objc private func openSettingsAction() { openSettings() }
+    @objc private func sponsorAction() {
+        if let url = URL(string: "https://github.com/sponsors/sakamotty") {
+            NSWorkspace.shared.open(url)
+        }
+    }
     @objc private func quitAction() { NSApp.terminate(nil) }
     @objc private func toggleAutoShowAction() { settings.autoShowEnabled.toggle() }
 
