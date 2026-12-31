@@ -1,6 +1,6 @@
 # Now Playing Saver
 
-[English](README.md) | 日本語
+[English](README.md) | 日本語 · [❤️ 開発を支援する](https://github.com/sponsors/sakamotty)
 
 写真のスライドショーの上に、ミュージックアプリや Spotify で再生中の曲の情報を重ねて表示する、スクリーンセーバー風のメニューバー常駐アプリです(macOS 14 以降)。
 

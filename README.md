@@ -1,6 +1,6 @@
 # Now Playing Saver
 
-English | [日本語](README.ja.md)
+English | [日本語](README.ja.md) · [❤️ Support development](https://github.com/sponsors/sakamotty)
 
 A screen-saver-style menu bar app for macOS 14 and later. It shows a photo slideshow with information about the song playing in Music or Spotify on top.
 
