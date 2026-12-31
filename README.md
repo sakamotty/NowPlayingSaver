@@ -42,7 +42,7 @@ The app isn't notarized by Apple, so the first time you open it macOS shows a wa
 
 1. Close the warning with Done
 2. Open System Settings > Privacy & Security, scroll down, and click Open Anyway next to the message about NowPlayingSaver
-3. If asked again, click Open
+3. If asked again, click Open. If macOS asks for a password, enter your Mac login password
 
 After that it opens normally. Once running, its icon appears in the menu bar (not in the Dock).
 
